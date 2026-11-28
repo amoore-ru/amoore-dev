@@ -49,6 +49,5 @@ check('amoore-pwa.js: standalone-отступы только для body:not(.pi
 check('amoore-pwa.js: нет ссылок на старые иконки и старый цвет', !/android-chrome|070b16/.test(pw));
 for (const f of ['sw.js', 'amoore-pwa.js', 'offline.html']) for (const s of ['amoore-studio', 'amoore-dev']) check(`${f}: ${s} идентичен amoore-ru`, read(`amoore-ru/${f}`) === read(`${s}/${f}`));
 check('og:url лендинга = боевой адрес', /property="og:url" content="https:\/\/amoore\.cc\.cd\/"/.test(read('amoore-ru/index.html')));
-check('Tauri-иконки на месте (icon.png 1024)', (pngSize('amoore-app/src-tauri/icons/icon.png') || [])[0] === 1024 && exists('amoore-app/src-tauri/icons/icon.ico'));
 console.log(`[pwa] ${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

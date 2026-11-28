@@ -26,7 +26,7 @@ T.check('устойчивость: мусорные даты не ломают �
 // --- паритет с Python ---
 const py = cp.spawnSync('python3', ['-c', `
 import json,sys
-sys.path.insert(0, ${JSON.stringify(path.resolve(__dirname, '../../amoore-ai'))})
+sys.path.insert(0, ${JSON.stringify(path.resolve(__dirname, '../../_archive/amoore-ai-python'))})
 import digest
 d=json.load(open(sys.argv[1],encoding='utf-8'))
 r=digest.build(d)

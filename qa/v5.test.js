@@ -43,10 +43,9 @@ check('токен SSO и ссылки стираются из адресной �
 check('нет innerHTML в amoore-id.js (XSS)', !/innerHTML/.test(idCode));
 
 // ---- версии
-const v = '6.1.0';
-check('AMOORE_VERSION в core', /AMOORE_VERSION(?: =|:) ?['"]6\.1\.0['"]/.test(read('amoore-ru/amoore-core.js')));
-check('версия в bot.py', /AMOORE_VERSION = "6.1.0"/.test(read('amoore-ai/bot.py')));
-for (const d of ['amoore-dev', 'amoore-ru', 'amoore-studio', 'amoore-ai']) check(`changelog ${d}`, JSON.parse(read(`${d}/changelog.json`)).current === v);
+const v = '6.2.0';
+check('AMOORE_VERSION в core', /AMOORE_VERSION(?: =|:) ?['"]6\.2\.0['"]/.test(read('amoore-ru/amoore-core.js')));
+for (const d of ['amoore-dev', 'amoore-ru', 'amoore-studio']) check(`changelog ${d}`, JSON.parse(read(`${d}/changelog.json`)).current === v);
 
 // ---- PWA
 for (const d of ['amoore-ru', 'amoore-studio', 'amoore-dev']) {
@@ -60,10 +59,10 @@ check('sw.js не кэширует чужие домены (Supabase, функц
 check('sw.js: только GET', /r\.method !== 'GET'/.test(sw));
 
 // ---- бот
-const bot = read('amoore-ai/bot.py');
+const bot = read('_archive/amoore-ai-python/bot.py');
 check('бот: /link зарегистрирован', /"\/link": cmd_link/.test(bot) && /def cmd_link/.test(bot));
 check('бот: /link только в личке', /chat_type_of\(chat_id\) != "private"/.test(bot));
-check('бот: код привязки из secrets, не random', /import secrets/.test(read('amoore-ai/db_bridge.py')) && /randbelow/.test(read('amoore-ai/db_bridge.py')));
+check('бот: код привязки из secrets, не random', /import secrets/.test(read('_archive/amoore-ai-python/db_bridge.py')) && /randbelow/.test(read('_archive/amoore-ai-python/db_bridge.py')));
 
 
 // ======================================================================= v5.1 «MASTER»
@@ -94,7 +93,7 @@ check('лендинг: prefetch картинок и шрифтов', /rel="prefe
 check('лендинг: публичный профиль строится через textContent (нет innerHTML)', !/innerHTML/.test(ljs.slice(ljs.indexOf('async function loadUser'), ljs.indexOf('return { go: go'))));
 check('бот: /studio открывает Студию как WebApp (https-only)', /def cmd_studio/.test(bot) && /"web_app": \{"url": url\}/.test(bot) && /"\/studio": cmd_studio/.test(bot));
 check('бот: заявки приходят с кнопками «Взять в работу» / «Отклонить»', /lead_take_/.test(bot) && /lead_rej_/.test(bot) && /Взять в работу/.test(bot) && /Отклонить/.test(bot));
-check('бот: бизнес-ассистент читает business_automations и отвечает на «Вы» без смайликов', /fetch_business_automation/.test(bot) && /на «Вы»/.test(bot + read('amoore-ai/amoore_identity.txt')) && /sanitize_business_reply/.test(bot));
+check('бот: бизнес-ассистент читает business_automations и отвечает на «Вы» без смайликов', /fetch_business_automation/.test(bot) && /на «Вы»/.test(bot + read('_archive/amoore-ai-python/amoore_identity.txt')) && /sanitize_business_reply/.test(bot));
 const css = read('amoore-dev/style.css');
 check('CSS: .lead-card / .news-card — column, gap 12px, без space-between', /\.lead-card, \.news-card \{[^}]*flex-direction: column;[^}]*gap: 12px/.test(css) && !/\.lead-card[^{]*\{[^}]*space-between/.test(css));
 check('админка: рассылка полностью удалена (v5.2)', !/telegram-broadcast-btn|broadcast-card/.test(read('amoore-dev/app.js') + read('amoore-dev/index.html')));
@@ -104,7 +103,7 @@ check('changelog: v5.7 SOCIAL от 2026-11-14', cl && cl.title === 'SOCIAL' && c
 const cl2 = JSON.parse(read('amoore-ru/changelog.json')).versions.find((x) => x.version === '5.4.0');
 check('v5.7: соцслой (миграция 006, поиск, подписки, обложка, поддержка)', /follow_user/.test(read('amoore-dev/shared/sql/006_v57_social.sql')) && /show_telegram/.test(read('amoore-dev/shared/sql/006_v57_social.sql')) && /peopleSearch/.test(read('amoore-ru/amoore-id.js')) && /uploadBanner/.test(read('amoore-ru/amoore-id.js')) && /tags: \[['"]access['"]\]/.test(read('amoore-ru/amoore-id.js')) && /bento/.test(read('amoore-ru/index.html')));
 check('changelog: запись 5.4.0 заполнена (13 пунктов)', !!cl2 && cl2.items.length === 13);
-check('промокоды: миграция 005, RPC, /promo, UI', /redeem_promocode/.test(read('amoore-dev/shared/sql/005_v56_promocodes.sql')) && /unique \(promo_id, user_id\)/.test(read('amoore-dev/shared/sql/005_v56_promocodes.sql')) && /cmd_promo/.test(read('amoore-ai/bot.py')) && /openPromo/.test(read('amoore-ru/amoore-id.js')) && /admin_create_promocode/.test(read('amoore-dev/amoore-admin-v5.js')));
+check('промокоды: миграция 005, RPC, /promo, UI', /redeem_promocode/.test(read('amoore-dev/shared/sql/005_v56_promocodes.sql')) && /unique \(promo_id, user_id\)/.test(read('amoore-dev/shared/sql/005_v56_promocodes.sql')) && /cmd_promo/.test(read('_archive/amoore-ai-python/bot.py')) && /openPromo/.test(read('amoore-ru/amoore-id.js')) && /admin_create_promocode/.test(read('amoore-dev/amoore-admin-v5.js')));
 
 // ---- v5.3 SMART AUTH & PRE-RUST
 check('вход: подзаголовок про 6-значный код', /Введите Email, и мы пришлём 6-значный код/.test(idCode));
@@ -121,8 +120,8 @@ check('SQL 002: tg_link_codes (15 минут) и claim_telegram_code(input_code 
 check('SQL 002: security definer имеют search_path, RLS у новых таблиц', (sql2.split(/create or replace function/i).slice(1)).every((b) => !/security definer/i.test(b) || /set search_path/i.test(b.slice(0, 400))) && /alter table public\.tg_claim_attempts enable row level security/.test(sql2));
 check('SQL 002: онбординг считается по username', /new\.onboarded := btrim\(coalesce\(new\.username/.test(sql2));
 check('клиент зовёт claim_telegram_code', /claim_telegram_code/.test(idCode));
-for (const f of ['ai_logic.py', 'db_bridge.py', 'tg_handlers.py', 'ai_engine.py', 'storage.py', 'tg_api.py', 'handlers_system.py', 'identity.py', 'amoore_identity.txt', 'ARCHITECTURE.md']) check(`бот: файл ${f} на месте`, fs.existsSync(path.join(ROOT, 'amoore-ai', f)));
-check('бот: ключи GROQ_API_KEY_1… и экономия токенов (3 последних сообщения)', /GROQ_API_KEY/.test(read('amoore-ai/ai_logic.py')) && /GOOGLE_AI_KEY/.test(read('amoore-ai/ai_logic.py')) && /FALLBACK_KEEP_LAST = 3/.test(read('amoore-ai/ai_logic.py')));
+for (const f of ['ai_logic.py', 'db_bridge.py', 'tg_handlers.py', 'ai_engine.py', 'storage.py', 'tg_api.py', 'handlers_system.py', 'identity.py', 'amoore_identity.txt', 'ARCHITECTURE.md']) check(`архив Python-бота: файл ${f} на месте`, fs.existsSync(path.join(ROOT, '_archive', 'amoore-ai-python', f)));
+check('бот: ключи GROQ_API_KEY_1… и экономия токенов (3 последних сообщения)', /GROQ_API_KEY/.test(read('_archive/amoore-ai-python/ai_logic.py')) && /GOOGLE_AI_KEY/.test(read('_archive/amoore-ai-python/ai_logic.py')) && /FALLBACK_KEEP_LAST = 3/.test(read('_archive/amoore-ai-python/ai_logic.py')));
 
 // ---- v5.4 TITAN
 const sql3 = read('amoore-dev/shared/sql/003_v54_titan.sql');
@@ -137,7 +136,7 @@ check('роли по-русски: founder/moder/user нормализуются
 check('лендинг: лидерборд и «Завершить все сессии»', /id="board-list"/.test(read('amoore-ru/index.html')) && /leaderboard_top10/.test(read('amoore-ru/amoore-board.js')) && /revoke_all_sessions/.test(idCode));
 check('Changelog 2.0: вкладки «Обновления» и «Эры», Эра I/II', /Эра I: Истоки/.test(read('amoore-ru/amoore-core.js')) && /Эра II: Синтез/.test(read('amoore-ru/amoore-core.js')) && /['"]Обновления['"]/.test(read('amoore-ru/amoore-core.js')));
 check('presence: amoore-live.js сам создаёт visitor id', /localStorage\.setItem\('amoore_vid'/.test(read('amoore-ru/amoore-live.js')));
-check('бот: ai_logic / db_bridge / tg_handlers + Google AI + upsert пульса', /GOOGLE_AI_KEY/.test(read('amoore-ai/ai_logic.py')) && /on_conflict=id/.test(read('amoore-ai/db_bridge.py')) && /rate_limited/.test(read('amoore-ai/tg_handlers.py')));
+check('бот: ai_logic / db_bridge / tg_handlers + Google AI + upsert пульса', /GOOGLE_AI_KEY/.test(read('_archive/amoore-ai-python/ai_logic.py')) && /on_conflict=id/.test(read('_archive/amoore-ai-python/db_bridge.py')) && /rate_limited/.test(read('_archive/amoore-ai-python/tg_handlers.py')));
 
 
 // ---- v5.8.0 GLOBAL POLISH

@@ -96,7 +96,7 @@ const SHOTS = path.join(__dirname, 'results', 'shots'); fs.mkdirSync(SHOTS, { re
   { const { page } = await open();
     await sleep(800);
     const info = await page.evaluate(() => ({ v: window.AMOORE_VERSION, api: window.amooreCore && window.amooreCore.version, st: window.AMOORE_STATE && window.AMOORE_STATE.version, ftr: document.querySelector('.version-btn [data-amoore-version]').textContent }));
-    T.check('AMOORE_VERSION = 6.1.0 (core, state, API)', info.v === '6.1.0' && info.api === '6.1.0' && info.st === '6.1.0', JSON.stringify(info));
+    T.check('AMOORE_VERSION = 6.2.0 (core, state, API)', info.v === '6.2.0' && info.api === '6.2.0' && info.st === '6.2.0', JSON.stringify(info));
     T.check('в подвале показана «Версия v6» (на главном экране — только мажор, без точек)', info.ftr === 'v6', info.ftr);
     await page.click('#version-btn');
     await until(async () => (await page.$$('#nx-changelog.open .nx-cl-entry')).length >= 3, 3000);
@@ -302,7 +302,7 @@ const SHOTS = path.join(__dirname, 'results', 'shots'); fs.mkdirSync(SHOTS, { re
     T.check('viewport-fit=cover включён', /viewport-fit=cover/.test(html));
     T.check('v4.4 плавающей кнопки #mobile-cta в разметке нет, а в CSS она display:none !important', !/id="mobile-cta"/.test(html) && /\.mobile-cta[^{]*\{\s*display:\s*none\s*!important/.test(css));
     T.check('safe-area-inset-* применён к шапке, меню, нижней панели, подвалу и модалке', ['.ux-topbar', '.ux-panel', 'footer'].every(sel => new RegExp(sel.replace('.', '\\.') + '[^{]*\\{[^}]*safe-area-inset', 's').test(css + fs.readFileSync(path.join(ROOT, 'amoore-theme.css'), 'utf8'))));
-    T.check('кэш: CSS/JS подключены с версией ?v=6.1.0', /style\.css\?v=6.1.0/.test(html) && /amoore-core\.js\?v=6.1.0/.test(html) && /landing\.js\?v=6.1.0/.test(html));
+    T.check('кэш: CSS/JS подключены с версией ?v=6.2.0', /style\.css\?v=6.2.0/.test(html) && /amoore-core\.js\?v=6.2.0/.test(html) && /landing\.js\?v=6.2.0/.test(html));
     const hdr = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8');
     T.check('_headers: CSS больше не «immutable на год»', !/\/\*\.css\s*\n\s*Cache-Control:[^\n]*immutable/.test(hdr)); }
 
@@ -352,10 +352,10 @@ const SHOTS = path.join(__dirname, 'results', 'shots'); fs.mkdirSync(SHOTS, { re
       const N = g.nav, B = g.bar;
       T.check(`${tag}: правая пилюля вертикальная: ширина 64, поле 16px, по центру высоты`, !!N && near(N.w, 64) && N.h > N.w && near(g.vw - N.r, 16) && near(N.cy, g.vh / 2, 2), JSON.stringify(N));
       T.check(`${tag}: в правой пилюле только значки (подпись скрыта, есть title)`, g.tabs.length >= 3 && g.tabs.every(x => x.fs === 0 && x.w <= 44.5 && x.title), JSON.stringify(g.tabs));
-      T.check(`${tag}: верхняя пилюля — длинная строка: от левого поля 16 до правого 16, высота 64, сверху 16`, !!B && near(B.l, 16) && near(g.vw - B.r, 16) && near(B.h, 64) && near(B.t, 16) && B.w > 5 * B.h, JSON.stringify(B));
+      T.check(`${tag}: левая панель вертикальная, прижата к левому верхнему углу: поля 16px, ширина 64, высота > ширины`, !!B && near(B.l, 16) && near(B.t, 16) && near(B.w, 64) && B.h > B.w, JSON.stringify(B));
       const G = g.grid, G2 = g.grid2;
-      T.check(`${tag}: плитки растянуты: левый край 16, правый = ширина − 16 − 64 − 16 (между краем и правой пилюлей)`, !!G && !!G2 && near(G.l, 16) && near(G2.l, 16) && near(G.r, g.vw - 96) && near(G2.r, g.vw - 96), JSON.stringify([G, G2]));
-      T.check(`${tag}: верх контента под длинной пилюлей (padding-top ≥ 96), низ — под Лупой (≥ 96)`, g.pt >= 95.5 && g.pb >= 95.5, `${g.pt}/${g.pb}`);
+      T.check(`${tag}: плитки растянуты: левый край = 16 + 64 + 16 (правее левой панели и Лупы), правый = ширина − 96 (до правой пилюли)`, !!G && !!G2 && near(G.l, 96) && near(G2.l, 96) && near(G.r, g.vw - 96) && near(G2.r, g.vw - 96), JSON.stringify([G, G2]));
+      T.check(`${tag}: левая панель и Лупа не заходят на контент (зазор ≥ 8px до плиток), панель и Лупа не пересекаются`, !!G && !!B && !!L && B.r + 8 <= G.l + 0.5 && L.r + 8 <= G.l + 0.5 && B.b + 8 <= L.t, JSON.stringify({ bar: B, loupe: L, grid: G }));
     }
     await page.context().close();
   }

@@ -12,7 +12,7 @@ const EMAIL_KEY = 'amoore_dev_email';
 const SESSION_TTL_MS = 6 * 60 * 60 * 1000;
 const LANDING_ID = 'landing';
 // Единая версия экосистемы. Должна совпадать с AMOORE_VERSION в amoore-core.js (это проверяет run_qa.sh).
-const AMOORE_VERSION = '6.1.0';          // фоллбэк: живая версия берётся из БД (global_settings.changelog)
+const AMOORE_VERSION = '6.2.0';          // фоллбэк: живая версия берётся из БД (global_settings.changelog)
 let liveVersion = null;
 const curVersion = () => liveVersion || AMOORE_VERSION;
 
@@ -1178,7 +1178,7 @@ function wnGroups(list) {
     return { head, subs: g.filter(v => v !== head) };
   });
 }
-// v6.0: версии внутри Changelog — полная запись без хвостовых нулей (6.0.0 → v6, 6.1.0 → v6.1, 6.1.1 → v6.1.1). Логика = core.fmtVerFull.
+// v6.0: версии внутри Changelog — полная запись без хвостовых нулей (6.0.0 → v6, 6.2.0 → v6.2, 6.1.1 → v6.1.1). Логика = core.fmtVerFull.
 function fmtVerFull(v) {
   const m = /^\s*v?(\d+(?:\.\d+){0,2})\s*$/i.exec(String(v == null ? '' : v));
   if (!m) return 'v' + String(v == null ? '' : v);
