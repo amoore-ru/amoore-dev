@@ -32,7 +32,7 @@
     // Глобальная версия экосистемы: админка, лендинг и студия сверяются по ней.
     // Версия из кода — ФОЛЛБЭК. Живая версия тянется из БД (global_settings.changelog, последняя запись):
     // так версиями управляют из админки, не трогая код. База недоступна → остаётся v4.0.0.
-    AMOORE_VERSION: "6.2.0",
+    AMOORE_VERSION: "6.3.0",
     client: null,
     cfg: null,
     // строка ecosystem_sites для этого сайта
@@ -560,12 +560,11 @@
 
   // src/shared/core/changelog-ui.ts
   var ERAS = [
-    { id: "I", title: "Эра I: Истоки", range: "v1 – v5.3", min: 0, max: 5.03, desc: "Рождение amoore: Telegram-бот с ИИ, лендинг, Студия и админка — от первого запуска до единой дизайн-системы." },
-    { id: "II", title: "Эра II: Синтез", range: "v5.4 и далее", min: 5.04, max: 99, desc: "Единая экосистема: amoore ID, баллы и промокоды, социальный слой, роли и уведомления. Дальше — бот на Rust." }
+    { id: "I", title: "Эра I: Истоки", range: "v1 – v5", min: 1, max: 5, desc: "Рождение amoore: Telegram-бот с ИИ, лендинг, Студия и админка — от первого запуска до единой экосистемы с amoore ID, баллами и социальным слоем." },
+    { id: "II", title: "Эра II: Синтез", range: "v6 и далее", min: 6, max: 999, desc: "Единый строгий дизайн, общая навигация-пилюля, amoore Core и бот на Rust — экосистема работает как одно целое." }
   ];
   function eraScore(v) {
-    var k = verKey(v.version);
-    return k[0] + k[1] / 100;
+    return verKey(v.version)[0];
   }
   function clDate(d) {
     return d ? String(d).split("-").reverse().join(".") : "";
@@ -638,36 +637,21 @@
     }
     return h;
   }
-  function subsBlock(g, current) {
-    var wrap = el("div", "nx-cl-subs");
-    var btn = el("button", "nx-cl-subtoggle");
-    btn.type = "button";
-    btn.setAttribute("aria-expanded", "false");
-    var label = function(open) {
-      btn.textContent = (open ? "▲ Скрыть подверсии (" : "▼ Подверсии (") + g.subs.length + ")";
-    };
-    label(false);
-    var panel = el("div", "nx-cl-sublist");
-    panel.hidden = true;
+  function subsList(g, current) {
+    var wrap = el("div", "nx-cl-sublist");
     g.subs.forEach(function(sv) {
       var row = el("section", "nx-cl-sub");
       row.appendChild(verHead(sv, current, "h4"));
       row.appendChild(itemsList(sv));
-      panel.appendChild(row);
+      wrap.appendChild(row);
     });
-    btn.addEventListener("click", function() {
-      var open = panel.hidden;
-      panel.hidden = !open;
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-      label(open);
-    });
-    wrap.appendChild(btn);
-    wrap.appendChild(panel);
     return wrap;
   }
   function paintUpdates(box, list, current) {
     var wrap = el("div", "nx-cl-cards");
-    groupByMajor(list).forEach(function(g) {
+    groupByMajor((list || []).filter(function(v) {
+      return !isSoon(v);
+    })).forEach(function(g) {
       var card = el("article", "nx-cl-entry" + (isSoon(g.head) ? " is-soon" : ""));
       var hasCurrent = !!current && (String(g.head.version) === String(current) || g.subs.some(function(v) {
         return String(v.version) === String(current);
@@ -681,7 +665,7 @@
         card.appendChild(cur);
       }
       card.appendChild(itemsList(g.head));
-      if (g.subs.length) card.appendChild(subsBlock(g, current));
+      if (g.subs.length) card.appendChild(subsList(g, current));
       wrap.appendChild(card);
     });
     box.appendChild(wrap);
@@ -714,16 +698,20 @@
       ds.textContent = era.desc;
       sec.appendChild(ds);
       var ul = el("ul", "nx-cl-era-list");
-      groupByMajor(inEra).reverse().forEach(function(g) {
+      groupByMajor(inEra).forEach(function(g) {
         var li = document.createElement("li"), b = document.createElement("b"), sp = document.createElement("span");
         b.textContent = fmtVerFull(g.head.version);
         sp.textContent = g.head.title || "";
         li.appendChild(b);
         li.appendChild(sp);
         if (g.subs.length) {
-          var c = document.createElement("em");
-          c.textContent = "+" + g.subs.length;
-          li.appendChild(c);
+          var subs = el("div", "nx-cl-era-subs");
+          g.subs.forEach(function(sv) {
+            var c = document.createElement("i");
+            c.textContent = fmtVerFull(sv.version);
+            subs.appendChild(c);
+          });
+          li.appendChild(subs);
         }
         ul.appendChild(li);
       });
@@ -1045,7 +1033,7 @@
     target.textContent = "";
     items = sortNews(items);
     if (!items.length) {
-      setNewsPlaceholder(target, "Здесь пока пусто. Новости появятся из панели amoore dev.", false);
+      setNewsPlaceholder(target, "Здесь пока пусто. Новости появятся из панели amoore Core.", false);
       try {
         document.dispatchEvent(new CustomEvent("amoore:news", { detail: { count: 0 } }));
       } catch (e) {
@@ -1122,7 +1110,7 @@
   }
 
   // src/shared/core/lock.ts
-  var LOCK_CSS = 'html.amoore-locked,html.amoore-locked body{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important;height:100%!important;height:100dvh!important;width:100%!important}.amoore-lock-screen{position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;width:100%!important;height:100vh!important;height:100dvh!important;z-index:2147483647!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important;-webkit-user-select:none!important;user-select:none!important;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)!important;box-sizing:border-box!important;font-family:Manrope,system-ui,-apple-system,sans-serif!important;background:#070b16!important;color:#e8ecf4!important;transform:translateZ(0)}.amoore-lock-card{text-align:center;padding:44px 28px;max-width:420px;margin:16px;box-sizing:border-box}.amoore-lock-icon{font-size:calc(48px * var(--fs, 1));line-height:1;margin-bottom:20px}.amoore-lock-title{font-size:calc(22px * var(--fs, 1));font-weight:700;margin-bottom:12px;letter-spacing:-.02em}.amoore-lock-text{font-size:calc(16px * var(--fs, 1));color:#8b95a8;line-height:1.55}.amoore-lock-screen[data-type=maintenance]{background:#070b16 radial-gradient(ellipse at 50% 30%,rgba(212,175,55,.14),transparent 60%)!important}.amoore-lock-screen[data-type=maintenance] .amoore-lock-card{background:rgba(16,24,48,.92);border:1px solid rgba(212,175,55,.28);border-radius:20px;box-shadow:0 12px 48px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}.amoore-lock-screen[data-type=crash]{background:#0a0a0c!important;color:#f0f0f0!important}.amoore-lock-screen[data-type=crash]::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,0,0,.03) 2px,rgba(255,0,0,.03) 4px);pointer-events:none;animation:amoore-scan 4s linear infinite}@keyframes amoore-scan{to{transform:translateY(40px)}}.amoore-glitch{font-size:calc(24px * var(--fs, 1));font-weight:800;margin-bottom:16px;animation:amoore-glitch 2.5s infinite}@keyframes amoore-glitch{0%,90%,100%{text-shadow:none}92%{text-shadow:2px 0 #ff0040,-2px 0 #00e5ff}94%{text-shadow:-2px 0 #ff0040,2px 0 #00e5ff}}.amoore-lock-screen[data-type=private]{background:#000!important;color:#fff!important}.amoore-lock-screen[data-type=private] .amoore-lock-card{border:1px solid #333;border-radius:4px;max-width:380px}.amoore-lock-screen[data-type=private] .amoore-lock-title{font-size:calc(18px * var(--fs, 1));font-weight:600;letter-spacing:.12em;text-transform:uppercase}.amoore-lock-screen[data-type=private] .amoore-lock-text{font-size:calc(13px * var(--fs, 1));color:#888;letter-spacing:.04em}.nx-lock-footer{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:14px 0 calc(16px + env(safe-area-inset-bottom,0px))}.nx-lock-btn{width:44px;height:44px;padding:0;font-size:calc(18px * var(--fs, 1));line-height:1;color:#d4af37;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.3);border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}.nx-lock-btn:hover{border-color:rgba(212,175,55,.7)}@media(max-width:768px){.amoore-lock-card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}';
+  var LOCK_CSS = 'html.amoore-locked,html.amoore-locked body{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important;height:100%!important;height:100dvh!important;width:100%!important}.amoore-lock-screen{position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;width:100%!important;height:100vh!important;height:100dvh!important;z-index:2147483647!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important;-webkit-user-select:none!important;user-select:none!important;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)!important;box-sizing:border-box!important;font-family:Manrope,system-ui,-apple-system,sans-serif!important;background:#070707!important;color:#e8ecf4!important;transform:translateZ(0)}.amoore-lock-card{text-align:center;padding:44px 28px;max-width:420px;margin:16px;box-sizing:border-box}.amoore-lock-icon{font-size:calc(48px * var(--fs, 1));line-height:1;margin-bottom:20px}.amoore-lock-title{font-size:calc(22px * var(--fs, 1));font-weight:700;margin-bottom:12px;letter-spacing:-.02em}.amoore-lock-text{font-size:calc(16px * var(--fs, 1));color:#8b95a8;line-height:1.55}.amoore-lock-screen[data-type=maintenance]{background:#070707 radial-gradient(ellipse at 50% 30%,rgba(212,175,55,.14),transparent 60%)!important}.amoore-lock-screen[data-type=maintenance] .amoore-lock-card{background:rgba(16,16,16,.92);border:1px solid rgba(212,175,55,.28);border-radius:20px;box-shadow:0 12px 48px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}.amoore-lock-screen[data-type=crash]{background:#0a0a0c!important;color:#f0f0f0!important}.amoore-lock-screen[data-type=crash]::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,0,0,.03) 2px,rgba(255,0,0,.03) 4px);pointer-events:none;animation:amoore-scan 4s linear infinite}@keyframes amoore-scan{to{transform:translateY(40px)}}.amoore-glitch{font-size:calc(24px * var(--fs, 1));font-weight:800;margin-bottom:16px;animation:amoore-glitch 2.5s infinite}@keyframes amoore-glitch{0%,90%,100%{text-shadow:none}92%{text-shadow:2px 0 #ff0040,-2px 0 #00e5ff}94%{text-shadow:-2px 0 #ff0040,2px 0 #00e5ff}}.amoore-lock-screen[data-type=private]{background:#000!important;color:#fff!important}.amoore-lock-screen[data-type=private] .amoore-lock-card{border:1px solid #333;border-radius:4px;max-width:380px}.amoore-lock-screen[data-type=private] .amoore-lock-title{font-size:calc(18px * var(--fs, 1));font-weight:600;letter-spacing:.12em;text-transform:uppercase}.amoore-lock-screen[data-type=private] .amoore-lock-text{font-size:calc(13px * var(--fs, 1));color:#888;letter-spacing:.04em}.nx-lock-footer{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:14px 0 calc(16px + env(safe-area-inset-bottom,0px))}.nx-lock-btn{width:44px;height:44px;padding:0;font-size:calc(18px * var(--fs, 1));line-height:1;color:#d4af37;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.3);border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}.nx-lock-btn:hover{border-color:rgba(212,175,55,.7)}@media(max-width:768px){.amoore-lock-card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}';
   var LOCK_HTML = {
     maintenance: '<div class="amoore-lock-card"><div class="amoore-lock-icon">⚙️</div><div class="amoore-lock-title">Технические работы</div><div class="amoore-lock-text">Мы проводим технические работы.<br>Скоро вернёмся.</div></div>',
     crash: '<div class="amoore-lock-card"><div class="amoore-glitch">САЙТ УПАЛ</div><div class="amoore-lock-text">Мы уже чиним.<br>Пожалуйста, подождите.</div></div>',

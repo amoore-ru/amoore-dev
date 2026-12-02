@@ -96,14 +96,15 @@ const SHOTS = path.join(__dirname, 'results', 'shots'); fs.mkdirSync(SHOTS, { re
   { const { page } = await open();
     await sleep(800);
     const info = await page.evaluate(() => ({ v: window.AMOORE_VERSION, api: window.amooreCore && window.amooreCore.version, st: window.AMOORE_STATE && window.AMOORE_STATE.version, ftr: document.querySelector('.version-btn [data-amoore-version]').textContent }));
-    T.check('AMOORE_VERSION = 6.2.0 (core, state, API)', info.v === '6.2.0' && info.api === '6.2.0' && info.st === '6.2.0', JSON.stringify(info));
+    T.check('AMOORE_VERSION = 6.3.0 (core, state, API)', info.v === '6.3.0' && info.api === '6.3.0' && info.st === '6.3.0', JSON.stringify(info));
     T.check('в подвале показана «Версия v6» (на главном экране — только мажор, без точек)', info.ftr === 'v6', info.ftr);
     await page.click('#version-btn');
     await until(async () => (await page.$$('#nx-changelog.open .nx-cl-entry')).length >= 3, 3000);
     const n = (await page.$$('#nx-changelog .nx-cl-entry')).length;
     T.check('модалка истории обновлений (ядро) загружает changelog.json, если БД пуста', n >= 3, n + ' версий');
     const first = await page.$eval('#nx-changelog .nx-cl-entry h3', e => e.textContent);
-    T.check('первая запись — v7 (7.0.0 без хвостовых нулей) с бейджем «Скоро»', /^v7(?![.\d])/.test(first) && !/7\.0/.test(first) && /Скоро/.test(first), first);
+    T.check('первая запись — v6 (без «Скоро» и без v7: будущих версий в истории нет)', /^v6(?![.\d])/.test(first) && !/Скоро/.test(first) && !/v7/.test(await page.$eval('#nx-changelog', e => e.textContent)), first);
+    T.check('подверсии сразу видны списком, аккордеонов нет', (await page.$$('#nx-changelog .nx-cl-subtoggle')).length === 0 && (await page.$$('#nx-changelog .nx-cl-sub')).length >= 1);
     await page.keyboard.press('Escape'); await sleep(350);
     T.check('Esc закрывает модалку', !(await page.$eval('#nx-changelog', e => e.classList.contains('open'))));
     const cl = JSON.parse(fs.readFileSync(path.join(ROOT, 'changelog.json'), 'utf8'));
@@ -224,9 +225,9 @@ const SHOTS = path.join(__dirname, 'results', 'shots'); fs.mkdirSync(SHOTS, { re
     // v6.0.1 (Pill-Style): бургера и выезжающего меню больше нет — сверху одна пилюля, снизу пилюля-док из 3 кнопок
     const st = await page.evaluate(() => { const vis = e => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
       const bar = document.querySelector('.ux-bar').getBoundingClientRect(), dock = document.getElementById('spa-tabbar').getBoundingClientRect();
-      return { burger: vis(document.getElementById('burger')), top: bar.top < 20 && bar.height <= 64 && bar.width > 300, theme: vis(document.querySelector('.ux-tools [data-ux-theme]')),
+      return { burger: vis(document.getElementById('burger')), top: bar.top < 20 && bar.height <= 64 && bar.left <= 20 && bar.width < 330, theme: vis(document.querySelector('.ux-tools [data-ux-theme]')),
         tabs: [...document.querySelectorAll('#spa-tabbar .spa-tab')].filter(vis).map(e => e.textContent.trim()).join('|'), dockBottom: Math.round(innerHeight - dock.bottom), dockW: Math.round(dock.width), overflow: document.documentElement.scrollWidth > innerWidth }; });
-    T.check('телефон: бургера нет, сверху одна пилюля (лого, тема), без горизонтальной прокрутки', !st.burger && st.top && st.theme && !st.overflow, JSON.stringify(st));
+    T.check('телефон: бургера нет, сверху компактная пилюля от левого края (лого, тема, уведомления), без горизонтальной прокрутки', !st.burger && st.top && st.theme && !st.overflow, JSON.stringify(st));
     T.check('телефон: снизу 3 кнопки-пилюли «Главная | Новости | Настройки», док плавающий (отступы по бокам и снизу)', st.tabs === 'Главная|Новости|Настройки' && st.dockBottom >= 8 && st.dockW <= 390 - 20, JSON.stringify(st));
     await page.click('#spa-tabbar [data-spa-tab="news"]'); await sleep(900);
     T.check('тап по «Новости» в нижней пилюле переключает вкладку и хэш', await page.evaluate(() => amooreSPA.current() === 'news' && document.getElementById('view-news').classList.contains('is-active') && location.hash === '#news'));
@@ -302,7 +303,7 @@ const SHOTS = path.join(__dirname, 'results', 'shots'); fs.mkdirSync(SHOTS, { re
     T.check('viewport-fit=cover включён', /viewport-fit=cover/.test(html));
     T.check('v4.4 плавающей кнопки #mobile-cta в разметке нет, а в CSS она display:none !important', !/id="mobile-cta"/.test(html) && /\.mobile-cta[^{]*\{\s*display:\s*none\s*!important/.test(css));
     T.check('safe-area-inset-* применён к шапке, меню, нижней панели, подвалу и модалке', ['.ux-topbar', '.ux-panel', 'footer'].every(sel => new RegExp(sel.replace('.', '\\.') + '[^{]*\\{[^}]*safe-area-inset', 's').test(css + fs.readFileSync(path.join(ROOT, 'amoore-theme.css'), 'utf8'))));
-    T.check('кэш: CSS/JS подключены с версией ?v=6.2.0', /style\.css\?v=6.2.0/.test(html) && /amoore-core\.js\?v=6.2.0/.test(html) && /landing\.js\?v=6.2.0/.test(html));
+    T.check('кэш: CSS/JS подключены с версией ?v=6.3.0', /style\.css\?v=6.3.0/.test(html) && /amoore-core\.js\?v=6.3.0/.test(html) && /landing\.js\?v=6.3.0/.test(html));
     const hdr = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8');
     T.check('_headers: CSS больше не «immutable на год»', !/\/\*\.css\s*\n\s*Cache-Control:[^\n]*immutable/.test(hdr)); }
 

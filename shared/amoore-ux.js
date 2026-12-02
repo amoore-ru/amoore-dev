@@ -17,7 +17,7 @@
   var LEGACY_THEME_KEY = 'amoore-studio-theme-v2';   // старый ключ Студии — переносим один раз
   var AUTH_KEY = 'amoore_dev_auth';                   // сессия админа (общий ключ экосистемы)
   var GOD_KEY = 'amoore_god';
-  var BAR_COLOR = { dark: '#070b16', light: '#f3f1f8' };
+  var BAR_COLOR = { dark: '#000000', light: '#ffffff' };
   var root = document.documentElement;
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -101,7 +101,7 @@
     each('[data-ux-user-name]', function (n) { n.textContent = name; });
     each('[data-ux-avatar]', function (n) {
       n.textContent = name ? name.charAt(0).toUpperCase() : '';
-      if (pc && pc.avatar_color) { n.style.background = pc.avatar_color; n.style.color = '#17151d'; }
+      if (pc && pc.avatar_color) { n.style.background = pc.avatar_color; n.style.color = '#151515'; }
     });
   }
   function clearUser() { setUser(null); }
@@ -175,4 +175,80 @@
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', label); else label();
+})();
+
+/* v6.3: общий центр уведомлений (лендинг и Студия). В amoore Core свой колокольчик (#bell-btn) — модуль там не вмешивается.
+   Источники: уведомления аккаунта (таблица notifications, если выполнен вход) и «Вышла версия …» из changelog.json. */
+(function () {
+  var SEEN = 'amoore_seen_ver', btn, dot, panel, rows = [], sys = null, sb = null;
+  function mk(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function ago(iso) { var d = new Date(iso); if (isNaN(d)) return ''; var m = Math.round((Date.now() - d) / 60000); if (m < 1) return 'сейчас'; if (m < 60) return m + ' мин'; if (m < 1440) return Math.round(m / 60) + ' ч'; return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }); }
+  function ensure() {
+    btn = document.querySelector('[data-ux-bell]');
+    if (!btn) {
+      var tools = document.querySelector('.ux-tools'); if (!tools) return false;
+      btn = mk('button', 'ux-icon-btn ux-bell'); btn.type = 'button'; btn.setAttribute('data-ux-bell', ''); btn.title = 'Уведомления';
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
+      tools.appendChild(btn);
+    }
+    btn.hidden = false; btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
+    dot = btn.querySelector('.ux-bell-dot'); if (!dot) { dot = mk('span', 'ux-bell-dot'); dot.hidden = true; btn.appendChild(dot); }
+    return true;
+  }
+  function items() {
+    var list = rows.map(function (x) { return { title: x.title, body: x.body, link: x.link, unread: !x.read_at, at: x.created_at, db: true }; });
+    if (sys) list.push(sys);
+    return list;
+  }
+  function paintDot() { var n = items().filter(function (x) { return x.unread; }).length; dot.hidden = !n; btn.setAttribute('aria-label', n ? 'Уведомления: ' + n + ' новых' : 'Уведомления'); }
+  function build() {
+    if (panel) panel.remove();
+    panel = mk('div', 'ux-notify'); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Уведомления');
+    var head = mk('div', 'ux-notify-head'); head.appendChild(mk('strong', '', 'Уведомления'));
+    var all = mk('button', 'ux-notify-readall', 'Прочитать всё'); all.type = 'button'; head.appendChild(all); panel.appendChild(head);
+    var list = mk('div', 'ux-notify-list'), its = items();
+    if (!its.length) list.appendChild(mk('p', 'ux-notify-empty', 'Пока тихо.'));
+    its.forEach(function (x) {
+      var it = mk('div', 'ux-notify-item' + (x.unread ? ' unread' : '')); it.appendChild(mk('strong', '', x.title));
+      if (x.at) it.appendChild(mk('time', '', ago(x.at))); if (x.body) it.appendChild(mk('span', '', x.body));
+      if (x.link && /^#[a-z0-9\/_-]*$/i.test(x.link)) { it.style.cursor = 'pointer'; it.addEventListener('click', function () { location.hash = x.link; close(); }); }
+      list.appendChild(it);
+    });
+    panel.appendChild(list); document.body.appendChild(panel);
+    all.addEventListener('click', function () {
+      if (sys) { sys.unread = false; try { localStorage.setItem(SEEN, sys.ver); } catch (e) {} }
+      var done = function () { load(); build(); open(); };
+      if (sb && rows.some(function (x) { return !x.read_at; })) sb.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null).then(done); else { paintDot(); build(); open(); }
+    });
+  }
+  function open() { if (!panel) build(); void panel.offsetWidth; panel.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); }
+  function close() { if (panel) panel.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); }
+  function isOpen() { return !!panel && panel.classList.contains('is-open'); }
+  async function load() {
+    try {
+      var id = window.amooreID, u = id && await id.getProfile();
+      if (u && id.sb) { sb = id.sb; var r = await sb.from('notifications').select('id,title,body,link,read_at,created_at').order('created_at', { ascending: false }).limit(10); rows = (r && r.data) || []; }
+    } catch (e) {}
+    paintDot();
+  }
+  async function loadSys() {
+    try {
+      var r = await fetch('changelog.json', { cache: 'no-cache' }); var c = await r.json();
+      var v = (c.versions || []).filter(function (x) { return !x.soon; })[0]; if (!v) return;
+      var seen = ''; try { seen = localStorage.getItem(SEEN) || ''; } catch (e) {}
+      sys = { ver: v.version, title: 'Вышла версия ' + v.version + (v.title ? ' · ' + v.title : ''), body: (v.items || [])[0] || '', at: v.date, unread: seen !== v.version };
+    } catch (e) {}
+    paintDot();
+  }
+  function init() {
+    if (document.getElementById('bell-btn')) return;   // amoore Core: свой колокольчик
+    if (!ensure()) return;
+    btn.addEventListener('click', function (e) { e.stopPropagation(); if (isOpen()) close(); else { build(); open(); } });
+    document.addEventListener('click', function (e) { if (isOpen() && !panel.contains(e.target) && !btn.contains(e.target)) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    document.addEventListener('amoore:id-ready', load); document.addEventListener('amoore:profile', load);
+    loadSys(); setTimeout(load, 1200);
+    window.amooreNotify = { open: function () { build(); open(); }, close: close, refresh: function () { load(); loadSys(); } };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

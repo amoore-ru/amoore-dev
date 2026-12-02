@@ -7,7 +7,7 @@ let pass = 0, fail = 0;
 const check = (name, ok, extra) => { ok ? pass++ : (fail++, console.error('  ✗', name, extra || '')); };
 const pngSize = (p) => { const b = fs.readFileSync(path.join(ROOT, p)); return b.readUInt32BE(0) === 0x89504e47 ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; };
 
-const SITES = { 'amoore-ru': '#0A0A0A', 'amoore-studio': '#0A0A0A', 'amoore-dev': '#140A28' };
+const SITES = { 'amoore-ru': '#000000', 'amoore-studio': '#000000', 'amoore-dev': '#000000' };
 for (const [s, color] of Object.entries(SITES)) {
   let m; try { m = JSON.parse(read(`${s}/manifest.json`)); } catch (e) { check(`${s}: manifest.json читается`, false, e.message); continue; }
   check(`${s}: manifest display=standalone, scope=/, start_url`, m.display === 'standalone' && m.scope === '/' && /^\/\?source=pwa/.test(m.start_url));

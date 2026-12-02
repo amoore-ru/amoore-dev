@@ -1,4 +1,4 @@
-// amoore dev — Mission Control (Clean Build v1.0)
+// amoore Core — Mission Control (Clean Build v1.0)
 // Единый скрипт: авторизация (Supabase Auth + токен, сессия 6 ч), дашборд, новости, медиа, команда, логи, настройки.
 const SUPABASE_URL  = 'https://wogouiecoigzmxqccnsk.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_iGhPrxcxzUuop_bKdy-k7g_zWPzTT8Q';
@@ -12,7 +12,7 @@ const EMAIL_KEY = 'amoore_dev_email';
 const SESSION_TTL_MS = 6 * 60 * 60 * 1000;
 const LANDING_ID = 'landing';
 // Единая версия экосистемы. Должна совпадать с AMOORE_VERSION в amoore-core.js (это проверяет run_qa.sh).
-const AMOORE_VERSION = '6.2.0';          // фоллбэк: живая версия берётся из БД (global_settings.changelog)
+const AMOORE_VERSION = '6.3.0';          // фоллбэк: живая версия берётся из БД (global_settings.changelog)
 let liveVersion = null;
 const curVersion = () => liveVersion || AMOORE_VERSION;
 
@@ -883,7 +883,7 @@ async function reconnectWebhook() {
 async function sendBotTest() {
   if (!isSuper()) return toast('Только основатель', 'error');
   try {
-    const { error } = await sb.functions.invoke('send-telegram', { body: { message: '✅ Тест из amoore dev — бот на связи.' } });
+    const { error } = await sb.functions.invoke('send-telegram', { body: { message: '✅ Тест из amoore Core — бот на связи.' } });
     if (error) return toast(await fnError(error), 'error');
     toast('Тестовое сообщение отправлено');
   } catch (e) {
@@ -1178,7 +1178,7 @@ function wnGroups(list) {
     return { head, subs: g.filter(v => v !== head) };
   });
 }
-// v6.0: версии внутри Changelog — полная запись без хвостовых нулей (6.0.0 → v6, 6.2.0 → v6.2, 6.1.1 → v6.1.1). Логика = core.fmtVerFull.
+// v6.0: версии внутри Changelog — полная запись без хвостовых нулей (6.0.0 → v6, 6.3.0 → v6.2, 6.1.1 → v6.1.1). Логика = core.fmtVerFull.
 function fmtVerFull(v) {
   const m = /^\s*v?(\d+(?:\.\d+){0,2})\s*$/i.exec(String(v == null ? '' : v));
   if (!m) return 'v' + String(v == null ? '' : v);
@@ -1199,21 +1199,16 @@ function renderWhatsNew(list, all) {
   if (!all) {
     $('whatsnew-list').innerHTML = `<li class="wn-version"><h4>${esc(fmtVerFull(cur.version))} <small>${esc(cur.title || '')}</small></h4><ul>${(cur.items || []).map(i => `<li>${esc(i)}</li>`).join('')}</ul></li>`;
   } else {
-    const cards = wnGroups(list).map(g => {
+    const cards = wnGroups((list || []).filter(v => !isSoonV(v))).map(g => {
       const hasCur = String(g.head.version) === String(cur.version) || g.subs.some(v => String(v.version) === String(cur.version));
       const headBadgeCur = String(g.head.version) === String(cur.version) ? cur.version : '';
-      const subs = g.subs.length ? `<div class="nx-cl-subs"><button type="button" class="nx-cl-subtoggle" aria-expanded="false" data-n="${g.subs.length}">▼ Подверсии (${g.subs.length})</button><div class="nx-cl-sublist" hidden>${g.subs.map(v => `<section class="nx-cl-sub">${wnHead(v, cur.version, 'h4')}${wnItems(v)}</section>`).join('')}</div></div>` : '';
+      const subs = g.subs.length ? `<div class="nx-cl-sublist">${g.subs.map(v => `<section class="nx-cl-sub">${wnHead(v, cur.version, 'h4')}${wnItems(v)}</section>`).join('')}</div>` : '';
       return `<article class="nx-cl-entry${isSoonV(g.head) ? ' is-soon' : ''}">${wnHead(g.head, headBadgeCur, 'h3').replace('</h3>', hasCur && !headBadgeCur ? '<span class="nx-cl-badge new">NEW</span></h3>' : '</h3>')}${hasCur && !headBadgeCur ? `<p class="nx-cl-current">Актуальная версия — v${esc(cur.version)}</p>` : ''}${wnItems(g.head)}${subs}</article>`;
     }).join('');
     $('whatsnew-list').innerHTML = `<li class="wn-version wn-dark"><div class="nx-cl-cards">${cards}</div></li>`;
   }
   $('whatsnew-history').style.display = all || (list || []).length < 2 ? 'none' : '';
 }
-document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('#whatsnew-list .nx-cl-subtoggle'); if (!b) return;
-  const panel = b.nextElementSibling, open = panel.hidden; panel.hidden = !open;
-  b.setAttribute('aria-expanded', String(open)); b.textContent = (open ? '▲ Скрыть подверсии (' : '▼ Подверсии (') + b.dataset.n + ')';
-});
 async function openWhatsNew(all) {
   if (!wnList) wnList = await loadChangelog();
   renderWhatsNew(wnList, all);
