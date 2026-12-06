@@ -252,3 +252,52 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* v6.3.2 · Сессии Supabase в PWA (iOS выгружает localStorage → аккаунт «вылетал»).
+   window.amooreSessionStorage — адаптер для supabase-js: localStorage + зеркало в IndexedDB (читаем из зеркала, если localStorage очистили).
+   window.amooreKeepSession(sb) — при возврате в приложение (visibilitychange/pageshow/online) принудительно обновляет сессию (не чаще раза в 20 с). */
+(function () {
+  'use strict';
+  if (window.amooreSessionStorage) return;
+  var DB = 'amoore-session', ST = 'kv', dbp = null;
+  function idb() {
+    if (dbp) return dbp;
+    dbp = new Promise(function (res) {
+      try {
+        var r = indexedDB.open(DB, 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore(ST); };
+        r.onsuccess = function () { res(r.result); };
+        r.onerror = function () { res(null); };
+      } catch (e) { res(null); }
+    });
+    return dbp;
+  }
+  function idbDo(mode, fn) {
+    return idb().then(function (db) {
+      if (!db) return null;
+      return new Promise(function (res) {
+        try { var tx = db.transaction(ST, mode), rq = fn(tx.objectStore(ST)); tx.oncomplete = function () { res(rq && rq.result !== undefined ? rq.result : null); }; tx.onerror = tx.onabort = function () { res(null); }; }
+        catch (e) { res(null); }
+      });
+    });
+  }
+  window.amooreSessionStorage = {
+    getItem: function (k) {
+      var v = null; try { v = localStorage.getItem(k); } catch (e) {}
+      if (v != null) return Promise.resolve(v);
+      return idbDo('readonly', function (s) { return s.get(k); }).then(function (r) { if (r != null) { try { localStorage.setItem(k, r); } catch (e) {} } return r; });
+    },
+    setItem: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} return idbDo('readwrite', function (s) { return s.put(v, k); }).then(function () {}); },
+    removeItem: function (k) { try { localStorage.removeItem(k); } catch (e) {} return idbDo('readwrite', function (s) { return s.delete(k); }).then(function () {}); }
+  };
+  var last = 0;
+  window.amooreKeepSession = function (sb) {
+    if (!sb || !sb.auth || sb.__keep) return; sb.__keep = 1;
+    function refresh() {
+      if (document.visibilityState === 'hidden' || Date.now() - last < 20000) return; last = Date.now();
+      try { sb.auth.getSession().then(function (r) { if (r && r.data && r.data.session) return sb.auth.refreshSession(); }).catch(function () {}); } catch (e) {}
+    }
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('pageshow', refresh); window.addEventListener('online', refresh); window.addEventListener('focus', refresh);
+  };
+})();

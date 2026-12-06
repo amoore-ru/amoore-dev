@@ -36,6 +36,7 @@
       if (!name || seen[name] || t.hidden || t.offsetParent === null && !t.getClientRects().length && false) return; seen[name] = 1;
       list.unshift({ title: 'Раздел: ' + name, hint: 'навигация', run: function () { t.click(); } });
     });
+    if (window.amooreID && typeof amooreID.openPeopleSearch === 'function') list.unshift({ title: 'Найти людей', hint: 'поиск', run: function () { amooreID.openPeopleSearch(); } });
     list = list.concat(extra);
     var news = (window.AMOORE_STATE && AMOORE_STATE.news) || [];
     if (q) news.forEach(function (n) { if (n && n.title) list.push({ title: n.title, hint: 'новость', run: function () { var el = document.querySelector('[data-news-id="' + n.id + '"]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); else location.hash = '#news'; } }); });
@@ -69,5 +70,13 @@
     if ((e.metaKey || e.ctrlKey) && (e.key || '').toLowerCase() === 'k') { e.preventDefault(); ov ? close() : open(); }
     else if (e.key === 'Escape') close();
   });
+  // v6.3.2: круглая Лупа слева внизу (#pill-search на лендинге/в Студии, #search-toggle в amoore Core) открывает эту модалку на всех сайтах
+  function bindLoupe() {
+    Array.prototype.forEach.call(document.querySelectorAll('#pill-search, #search-toggle'), function (b) {
+      if (b.__cmdk) return; b.__cmdk = 1;
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopImmediatePropagation(); ov ? close() : open(); }, true);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindLoupe); else bindLoupe();
   window.amooreCmdk = { open: open, close: close, register: function (c) { extra.push(c); } };
 })();

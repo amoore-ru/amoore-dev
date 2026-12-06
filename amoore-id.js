@@ -131,8 +131,9 @@
     o = o || {};
     S.site = o.site || window.AMOORE_SITE_ID || "landing";
     S.sb = o.sb || window.supabase && window.supabase.createClient(SB_URL, SB_ANON, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "amoore-id-" + S.site }
+      auth: Object.assign({ persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "amoore-id-" + S.site }, window.amooreSessionStorage ? { storage: window.amooreSessionStorage } : {})
     });
+    if (S.sb && window.amooreKeepSession) window.amooreKeepSession(S.sb);
     api.sb = S.sb;
     return S.sb;
   }
