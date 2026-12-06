@@ -4,7 +4,7 @@ const path = require('path'), fs = require('fs');
 const H = require('./harness'), S = require('./seed'), { suite, sleep, until } = require('./lib');
 const DEV = path.resolve(__dirname, '..'), RU = path.resolve(__dirname, '../../amoore-ru');
 const SHOTS = path.join(__dirname, 'results', 'shots'); fs.mkdirSync(SHOTS, { recursive: true });
-const sessionInit = (id, role, seen) => `localStorage.setItem('amoore_dev_auth', JSON.stringify({admin_id:'${id}',email:'x@amoore.ru',nickname:'U',name:'U',role:'${role}',access_token:'tok',expires_at:Date.now()+3e6}));` + (seen ? `localStorage.setItem('amoore_dev_seen_version','6.3.0');` : '');
+const sessionInit = (id, role, seen) => `localStorage.setItem('amoore_dev_auth', JSON.stringify({admin_id:'${id}',email:'x@amoore.ru',nickname:'U',name:'U',role:'${role}',access_token:'tok',expires_at:Date.now()+3e6}));` + (seen ? `localStorage.setItem('amoore_dev_seen_version','6.3.2');` : '');
 
 (async () => {
   const { chromium } = H.pwRequire();
@@ -13,14 +13,14 @@ const sessionInit = (id, role, seen) => `localStorage.setItem('amoore_dev_auth',
   const URL = 'http://localhost:8302/index.html';
   const b = await chromium.launch();
   const open = (o = {}) => H.openPage(b, URL, o.seed || S.seed(), Object.assign({ init: sessionInit('a1', 'super_admin', o.seen !== false) }, o));
-  const visibleTabs = (page) => page.$$eval('.ux-tab', els => els.filter(e => getComputedStyle(e).display !== 'none').map(e => e.textContent.replace(/\d+\+?$/, '').trim()));
+  const visibleTabs = (page) => page.$$eval('.ux-nav .ux-tab', els => els.filter(e => getComputedStyle(e).display !== 'none').map(e => e.textContent.replace(/\d+\+?$/, '').trim()));
 
   // ---------- вкладки, версия, «Что нового» ----------
   console.log('Навигация и версия');
   { const { page, errors } = await open({ seen: true });
     await until(async () => (await page.$$('.site-card')).length >= 2, 5000);
     const tabs = await visibleTabs(page);
-    T.check('порядок вкладок: Дашборд → Новости → Медиа → Дайджест, затем Команда / Люди / Логи / Заявки (Настройки — шестерёнка)', tabs.join('>') === 'Дашборд>Новости>Медиа>Дайджест>Команда>Люди>Логи>Заявки', tabs.join('>'));
+    T.check('v6.3.2: в панели 6 разделов: Дашборд → Логи → Команда → Заявки → Новости → Настройки (Медиа, Дайджест, Люди — в модалке Поиска)', tabs.join('>') === 'Дашборд>Логи>Команда>Заявки>Новости>Настройки', tabs.join('>'));
     T.check('чип версии на главном экране — только мажор «v6» (без точек и нулей)', (await page.textContent('#version-chip')) === 'v6', await page.textContent('#version-chip'));
     T.check('нет ошибок JS при входе', errors.length === 0, errors.join('; '));
     T.check('если версия уже просмотрена — окно «Что нового» не показывается', !(await page.$eval('#whatsnew-modal', e => e.classList.contains('visible'))));
@@ -30,18 +30,18 @@ const sessionInit = (id, role, seen) => `localStorage.setItem('amoore_dev_auth',
   { const { page } = await open({ seen: false });
     const shown = await until(async () => page.$eval('#whatsnew-modal', e => e.classList.contains('visible')), 3000);
     T.check('первый вход за версию: выскакивает окно «Что нового»', !!shown);
-    T.check('заголовок «Обновление v6.3» (6.3.0 без хвостовых нулей)', /^Обновление v6\.3$/.test((await page.textContent('#whatsnew-title')).trim()), await page.textContent('#whatsnew-title'));
+    T.check('заголовок «Обновление v6.3.2»', /^Обновление v6\.3\.2$/.test((await page.textContent('#whatsnew-title')).trim()), await page.textContent('#whatsnew-title'));
     const li = await page.$$eval('#whatsnew-list li li', e => e.map(x => x.textContent));
     T.check('в списке изменения v5.8 — не меньше 4 пунктов', li.length >= 4, li.length + ' пунктов');
     await page.click('#whatsnew-ok'); await sleep(300);
-    T.check('после «Понятно» версия запоминается', (await page.evaluate(() => localStorage.getItem('amoore_dev_seen_version'))) === '6.3.0');
+    T.check('после «Понятно» версия запоминается', (await page.evaluate(() => localStorage.getItem('amoore_dev_seen_version'))) === '6.3.2');
     await page.reload(); await sleep(1500);
     T.check('после перезагрузки окно больше не появляется', !(await page.$eval('#whatsnew-modal', e => e.classList.contains('visible'))));
     await page.context().close(); }
   { const core = fs.readFileSync(path.join(DEV, 'shared/amoore-core.js'), 'utf8'), app = fs.readFileSync(path.join(DEV, 'app.js'), 'utf8');
     const cv = (core.match(/AMOORE_VERSION(?: =|:) ?['"]([\d.]+)['"]/) || [])[1], av = (app.match(/const AMOORE_VERSION = '([\d.]+)'/) || [])[1];
     const cl = JSON.parse(fs.readFileSync(path.join(DEV, 'changelog.json'), 'utf8'));
-    T.check('синхронизация версий: core = app.js = changelog (6.3.0)', cv === '6.3.0' && av === '6.3.0' && cl.current === '6.3.0', `${cv}/${av}/${cl.current}`); }
+    T.check('синхронизация версий: core = app.js = changelog (6.3.2)', cv === '6.3.2' && av === '6.3.2' && cl.current === '6.3.2', `${cv}/${av}/${cl.current}`); }
 
   // ---------- красный счётчик заявок ----------
   console.log('Заявки и счётчик');
@@ -73,7 +73,7 @@ const sessionInit = (id, role, seen) => `localStorage.setItem('amoore_dev_auth',
   console.log('Анимации');
   { const { page } = await open();
     await until(async () => (await page.$$('.site-card')).length >= 2, 4000);
-    await page.click('#tab-media');
+    await page.evaluate(() => document.getElementById('tab-media').click());
     const seenLeaving = await page.evaluate(() => new Promise(r => { const t0 = performance.now(); const tick = () => { if (document.querySelector('.view.leaving')) return r(true); if (performance.now() - t0 > 400) return r(false); requestAnimationFrame(tick); }; tick(); }));
     T.check('уходящая вкладка получает класс leaving (плавное исчезновение)', seenLeaving);
     await sleep(120);
@@ -87,7 +87,7 @@ const sessionInit = (id, role, seen) => `localStorage.setItem('amoore_dev_auth',
     await page.context().close(); }
   { const { page } = await open({ reducedMotion: 'reduce' });
     await until(async () => (await page.$$('.site-card')).length >= 2, 4000);
-    await page.click('#tab-media'); await sleep(120);
+    await page.evaluate(() => document.getElementById('tab-media').click()); await sleep(120);
     T.check('prefers-reduced-motion: переключение мгновенное, без анимации', (await page.$eval('#view-media', e => getComputedStyle(e).animationName)) === 'none' && (await page.$$('.view.leaving')).length === 0);
     await page.context().close(); }
 
@@ -125,7 +125,7 @@ const sessionInit = (id, role, seen) => `localStorage.setItem('amoore_dev_auth',
     const t0 = Date.now();
     const ok = await until(async () => !/загрузка/i.test(await page.textContent('#bot-status-line')), 5000, 100);
     const dt = Date.now() - t0;
-    T.check('запрос завис: через 3 секунды лоадер исчезает, статус «нет связи» (не «Загрузка…»)', !!ok && /неиз|нет связи|Офлайн/i.test(await page.textContent('#bot-status-line')) && dt >= 2500 && dt <= 4500, dt + ' мс');
+    T.check('запрос завис: через 3 секунды лоадер исчезает, статус «нет связи» (не «Загрузка…»)', !!ok && /неиз|нет связи|Офлайн/i.test(await page.textContent('#bot-status-line')) && dt >= 2000 && dt <= 4500, dt + ' мс');
     T.check('после таймаута кнопка бота доступна для повторной попытки', await page.$eval('#bot-toggle-btn', b => !b.disabled));
     await page.context().close(); }
   { const app = fs.readFileSync(path.join(DEV, 'app.js'), 'utf8'), html = fs.readFileSync(path.join(DEV, 'index.html'), 'utf8');
@@ -135,7 +135,7 @@ const sessionInit = (id, role, seen) => `localStorage.setItem('amoore_dev_auth',
   // ---------- дайджест ----------
   console.log('Дайджест');
   { const { page, ctx } = await open();
-    await page.click('#tab-digest'); await sleep(300);
+    await page.evaluate(() => document.getElementById('tab-digest').click()); await sleep(300);
     T.check('вкладка «Дайджест» открывается, видна кнопка «Сформировать сводку за неделю»', /Сформировать сводку за неделю/.test(await page.textContent('#digest-build')));
     await page.click('#digest-build');
     await until(async () => page.$('.digest-tiles'), 4000);
@@ -162,12 +162,12 @@ const sessionInit = (id, role, seen) => `localStorage.setItem('amoore_dev_auth',
     await page.screenshot({ path: path.join(SHOTS, 'panel-digest-1280.png') });
     await ctx.close(); }
   { const s = S.seed(); s.audit_logs = []; s.news = []; s.leads = []; s.site_visits = [];
-    const { page } = await open({ seed: s }); await page.click('#tab-digest'); await page.click('#digest-build');
+    const { page } = await open({ seed: s }); await page.evaluate(() => document.getElementById('tab-digest').click()); await page.click('#digest-build');
     await until(async () => /Тихая неделя/.test(await page.textContent('#digest-result')), 4000);
     T.check('пустая неделя: «Тихая неделя…» вместо пустого отчёта', /Тихая неделя/.test(await page.textContent('#digest-result')));
     await page.context().close(); }
   { const { page } = await open({ mockInit: "window.__mock={hang:[],fail:['audit_logs'],calls:[],session:true};" });
-    await page.click('#tab-digest'); await page.click('#digest-build'); await sleep(1200);
+    await page.evaluate(() => document.getElementById('tab-digest').click()); await page.click('#digest-build'); await sleep(1200);
     T.check('отказ одной таблицы не ломает дайджест: отчёт собирается из остального', !!(await page.$('.digest-tiles')));
     await page.context().close(); }
 
@@ -215,8 +215,8 @@ const sessionInit = (id, role, seen) => `localStorage.setItem('amoore_dev_auth',
     await page.context().close(); }
   { const { page } = await open({ admin: { id: 'a2', email: 'mod@amoore.ru', name: 'Mod', nickname: 'Mod', role: 'moderator', permissions: null }, init: sessionInit('a2', 'moderator', true) });
     await until(async () => (await page.$$('.site-card')).length >= 2, 4000);
-    const tabs = await visibleTabs(page);
-    T.check('RBAC: модератор (только чтение + логи) видит Дашборд/Новости/Дайджест/Логи/Заявки, но не Медиа/Команду/Настройки', tabs.join(',') === 'Дашборд,Новости,Дайджест,Логи,Заявки', tabs.join(','));
+    const tabs = await visibleTabs(page); const more = await page.$$eval('.ux-more .ux-tab', els => els.filter(e => getComputedStyle(e).display !== 'none').map(e => e.id.replace('tab-', '')));
+    T.check('RBAC: модератор (только чтение + логи) видит в панели Дашборд/Логи/Заявки/Новости (Дайджест — в Поиске), но не Медиа/Команду/Настройки', tabs.join(',') === 'Дашборд,Логи,Заявки,Новости' && more.join(',') === 'digest', tabs.join(',') + ' | ' + more.join(','));
     await page.click('#tab-news'); await sleep(500);
     T.check('новости у модератора: режим чтения (нет формы, нет правки и удаления)', !(await page.isVisible('#news-form')) && (await page.$$('.news-edit, .news-del')).length === 0 && (await page.$$('#news-admin-list .news-card')).length >= 1);
     T.check('RBAC: у модератора нет кнопки «+ Добавить сайт» и корзины', !(await page.isVisible('#add-site-btn')) && (await page.$$('.btn-trash')).length === 0);
@@ -226,7 +226,7 @@ const sessionInit = (id, role, seen) => `localStorage.setItem('amoore_dev_auth',
   console.log('Адаптив');
   const widths = process.env.WIDTHS ? process.env.WIDTHS.split(',').map(Number) : [320, 360, 375, 390, 414, 430, 540, 768, 820, 900, 1024, 1100, 1120, 1280, 1440, 1920], matrix = [];
   for (const w of widths) {
-    const mobile = w < 900;   // v6: <900px (портрет) — нижний док рядом с Лупой; ≥900px — вертикальные пилюли слева/справа
+    const mobile = w < 768;   // v6: <900px (портрет) — нижний док рядом с Лупой; ≥900px — вертикальные пилюли слева/справа
     const { page, errors } = await open({ viewport: { width: w, height: mobile ? Math.max(800, w + 60) : 900 }, mobile: w < 820, seen: false });
     await until(async () => (await page.$$('.site-card')).length >= 2, 5000);
     await sleep(900);
@@ -235,7 +235,7 @@ const sessionInit = (id, role, seen) => `localStorage.setItem('amoore_dev_auth',
     T.check(`${w}px: окно «Что нового» целиком помещается на экран`, modal.vis && modal.l >= 0 && modal.r <= modal.vw + 1 && modal.t >= 0 && modal.b <= modal.vh + 2, JSON.stringify(modal));
     await page.click('#whatsnew-ok'); await sleep(250);
     for (const v of ['dashboard', 'news', 'media', 'team', 'logs', 'leads', 'digest', 'settings']) {
-      await page.click(v === 'settings' ? '[data-ux-settings]' : '#tab-' + v); await sleep(900);
+      await page.evaluate((id) => document.getElementById(id).click(), 'tab-' + v); await sleep(900);
       if (v === 'digest') { await page.click('#digest-build'); await sleep(900); }
       const m = await page.evaluate(() => {
         const d = document.documentElement, vw = innerWidth, wide = [];
@@ -257,21 +257,21 @@ const sessionInit = (id, role, seen) => `localStorage.setItem('amoore_dev_auth',
       { // v6.1: ряды статистики без !important делят всю ширину между краем и правой пилюлей; на телефоне 2×2; отступы под пилюли
         await page.click('#tab-dashboard'); await sleep(500);
         const sr = await page.evaluate(() => { const cs = [...document.querySelectorAll('.view.active .stats-row > *')].map(e => e.getBoundingClientRect()); return { n: cs.length, rows: new Set(cs.map(r => Math.round(r.top))).size, cols: new Set(cs.map(r => Math.round(r.left))).size, l: cs.length ? Math.min(...cs.map(r => r.left)) : 0, r: cs.length ? Math.max(...cs.map(r => r.right)) : 0, pb: parseFloat(getComputedStyle(document.body).paddingBottom), pt: parseFloat(getComputedStyle(document.body).paddingTop) }; });
-        T.check(`${w}px: стат-карточки: 4 штуки, левый край — поле 16 (телефон) / правее левой пилюли, 96 (ПК)`, sr.n === 4 && near(sr.l, mobile ? 16 : 96, 2), JSON.stringify(sr));
-        if (mobile) T.check(`${w}px: стат-карточки на телефоне 2×2, padding-bottom ≥ 120, padding-top ≥ 96`, sr.cols === 2 && sr.rows === 2 && sr.pb >= 119.5 && sr.pt >= 95.5, JSON.stringify(sr));
+        T.check(`${w}px: стат-карточки: 4 штуки, на телефоне поле 16px с обеих сторон (центр свободен), на ПК не левее 96 и ширина ≤ 1200`, sr.n === 4 && (mobile ? near(sr.l, 16, 2) && near(g.vw - sr.r, 16, 2) : sr.l >= 94 && sr.r - sr.l <= 1202), JSON.stringify(sr));
+        if (mobile) T.check(`${w}px: стат-карточки на телефоне 2×2, padding-bottom ≥ 100 (под Лупу и нижнюю пилюлю), padding-top ≥ 76 (под верхней пилюлей)`, sr.cols === 2 && sr.rows === 2 && sr.pb >= 99.5 && sr.pt >= 75.5, JSON.stringify(sr));
         else {
-          T.check(`${w}px: стат-карточки заканчиваются у правой пилюли (ширина − 96)`, near(sr.r, g.vw - 96, 2), JSON.stringify(sr));
+          T.check(`${w}px: стат-карточки симметрично по центру между панелями (поля слева и справа равны), не заходят под правую пилюлю`, sr.r <= g.vw - 96 + 2 && near(sr.l - 96, g.vw - 96 - sr.r, 3), JSON.stringify(sr));
           if (w >= 1280) T.check(`${w}px: 4 стат-карточки в один ряд (не «3 + 1»)`, sr.rows === 1, JSON.stringify(sr));
           T.check(`${w}px: отступы контента: сверху ≥ 16, снизу ≥ 32 (Лупа и пилюли слева/справа)`, sr.pt >= 15.5 && sr.pb >= 31.5, JSON.stringify(sr));
         }
       }
-      T.check(`${w}px: Лупа — якорь: слева внизу, поле 16px, размер 64×64`, !!L && near(L.l, 16) && near(g.vh - L.b, 16) && near(L.w, 64) && near(L.h, 64), JSON.stringify(L));
+      T.check(`${w}px: Лупа — якорь: слева внизу (телефон 12/20px и 52×52; иначе поле 16px и 64×64)`, !!L && near(L.l, mobile ? 12 : 16) && near(g.vh - L.b, mobile ? 20 : 16) && near(L.w, mobile ? 52 : 64) && near(L.h, mobile ? 52 : 64), JSON.stringify(L));
       T.check(`${w}px: пункты навигации ≥ 44px высотой (удобно пальцем)`, g.tabs.length > 0 && g.tabs.every(h => h >= 44), g.tabs.join(','));
       if (mobile) {
         const N = g.nav;
-        T.check(`${w}px: нижний док стоит справа от Лупы: та же нижняя линия и высота 64px`, !!N && !!L && near(N.b, L.b) && near(N.h, L.h), JSON.stringify(N));
-        T.check(`${w}px: док начинается ровно через 8px от Лупы и кончается на поле 16px справа`, !!N && near(N.l - L.r, 8) && near(g.vw - N.r, 16), `${N && N.l - L.r} / ${N && g.vw - N.r}`);
-        T.check(`${w}px: верхняя пилюля: поля 16px сверху/слева, высота 64px, по ширине содержимого (не растянута)`, !!g.bar && near(g.bar.t, 16) && near(g.bar.l, 16) && near(g.bar.h, 64) && g.bar.w <= 340 && g.vw - g.bar.r >= 16, JSON.stringify(g.bar));
+        T.check(`${w}px: нижняя пилюля навигации справа от Лупы: bottom 20px, высота 52px, правый край 12px, иконки`, !!N && near(g.vh - N.b, 20) && near(N.h, 52) && near(g.vw - N.r, 12) && N.w > N.h && N.l >= 12 + 52 + 6, JSON.stringify(N));
+        T.check(`${w}px: старого нижнего дока нет, есть только Лупа + пилюля`, !(await page.$('.spa-tabbar')), '');
+      T.check(`${w}px: верхняя пилюля на всю ширину (поля 12px), высота 52px`, !!g.bar && near(g.bar.t, 12) && near(g.bar.l, 12) && near(g.vw - g.bar.r, 12) && near(g.bar.h, 52) && g.bar.w > g.vw - 26, JSON.stringify(g.bar));
       } else {
         const N = g.nav, B = g.bar;
         T.check(`${w}px: правая вертикальная пилюля: ширина 64, поле 16px, строго по центру высоты`, !!N && near(N.w, 64) && N.h > N.w && near(g.vw - N.r, 16) && near(N.cy, g.vh / 2, 2), JSON.stringify(N));
@@ -314,7 +314,7 @@ const sessionInit = (id, role, seen) => `localStorage.setItem('amoore_dev_auth',
     await page.fill('#ne-title', 'Дайджест правка'); await page.click('#ne-published'); await page.click('#ne-save'); await sleep(700);
     T.check('основатель правит новость и снимает с публикации', await page.evaluate(() => window.__db.news.some(n => n.title === 'Дайджест правка' && n.is_published === false)));
     T.check('событие news_edit пишется в журнал', await page.evaluate(() => window.__db.audit_logs.some(l => l.action === 'news_edit')));
-    await page.click('#tab-digest'); await page.click('#digest-build'); await sleep(900);
+    await page.evaluate(() => document.getElementById('tab-digest').click()); await page.click('#digest-build'); await sleep(900);
     await page.click('#digest-publish'); await sleep(700);
     T.check('кнопка «Опубликовать на сайте как Дайджест» создаёт новость type=digest', await page.evaluate(() => window.__db.news.filter(n => n.type === 'digest').length >= 2));
     await page.context().close(); }

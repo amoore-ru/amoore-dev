@@ -96,7 +96,7 @@ const SHOTS = path.join(__dirname, 'results', 'shots'); fs.mkdirSync(SHOTS, { re
   { const { page } = await open();
     await sleep(800);
     const info = await page.evaluate(() => ({ v: window.AMOORE_VERSION, api: window.amooreCore && window.amooreCore.version, st: window.AMOORE_STATE && window.AMOORE_STATE.version, ftr: document.querySelector('.version-btn [data-amoore-version]').textContent }));
-    T.check('AMOORE_VERSION = 6.3.0 (core, state, API)', info.v === '6.3.0' && info.api === '6.3.0' && info.st === '6.3.0', JSON.stringify(info));
+    T.check('AMOORE_VERSION = 6.3.2 (core, state, API)', info.v === '6.3.2' && info.api === '6.3.2' && info.st === '6.3.2', JSON.stringify(info));
     T.check('в подвале показана «Версия v6» (на главном экране — только мажор, без точек)', info.ftr === 'v6', info.ftr);
     await page.click('#version-btn');
     await until(async () => (await page.$$('#nx-changelog.open .nx-cl-entry')).length >= 3, 3000);
@@ -222,15 +222,31 @@ const SHOTS = path.join(__dirname, 'results', 'shots'); fs.mkdirSync(SHOTS, { re
     await page.context().close(); }
   { const { page } = await open(S.seed(), { mobile: true, viewport: { width: 390, height: 844 } });
     await sleep(600);
-    // v6.0.1 (Pill-Style): бургера и выезжающего меню больше нет — сверху одна пилюля, снизу пилюля-док из 3 кнопок
+    // v6.3.2: сверху одна пилюля на всю ширину (лого, чип, тема, уведомления); снизу Лупа слева + пилюля из 3 иконок справа, обе парят на bottom 20px
     const st = await page.evaluate(() => { const vis = e => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
-      const bar = document.querySelector('.ux-bar').getBoundingClientRect(), dock = document.getElementById('spa-tabbar').getBoundingClientRect();
-      return { burger: vis(document.getElementById('burger')), top: bar.top < 20 && bar.height <= 64 && bar.left <= 20 && bar.width < 330, theme: vis(document.querySelector('.ux-tools [data-ux-theme]')),
-        tabs: [...document.querySelectorAll('#spa-tabbar .spa-tab')].filter(vis).map(e => e.textContent.trim()).join('|'), dockBottom: Math.round(innerHeight - dock.bottom), dockW: Math.round(dock.width), overflow: document.documentElement.scrollWidth > innerWidth }; });
-    T.check('телефон: бургера нет, сверху компактная пилюля от левого края (лого, тема, уведомления), без горизонтальной прокрутки', !st.burger && st.top && st.theme && !st.overflow, JSON.stringify(st));
-    T.check('телефон: снизу 3 кнопки-пилюли «Главная | Новости | Настройки», док плавающий (отступы по бокам и снизу)', st.tabs === 'Главная|Новости|Настройки' && st.dockBottom >= 8 && st.dockW <= 390 - 20, JSON.stringify(st));
-    await page.click('#spa-tabbar [data-spa-tab="news"]'); await sleep(900);
-    T.check('тап по «Новости» в нижней пилюле переключает вкладку и хэш', await page.evaluate(() => amooreSPA.current() === 'news' && document.getElementById('view-news').classList.contains('is-active') && location.hash === '#news'));
+      const R = s => { const e = document.querySelector(s); return e && vis(e) ? e.getBoundingClientRect() : null; };
+      const bar = R('.ux-bar'), nav = R('.ux-nav'), lp = R('#pill-search');
+      const cy = e => { const r = e.getBoundingClientRect(); return Math.round(r.top + r.height / 2); };
+      const row = [document.querySelector('.ux-bar .ux-logo'), document.querySelector('.ux-bar .ux-chip'), document.querySelector('.ux-tools [data-ux-theme]'), document.querySelector('.ux-tools [data-ux-bell]')].filter(vis);
+      const inBar = row.every(e => { const r = e.getBoundingClientRect(); return r.left >= bar.left && r.right <= bar.right; });
+      const tabs = [...document.querySelectorAll('.ux-nav .ux-tab')].filter(vis);
+      const cs = getComputedStyle(document.body), fx = s => getComputedStyle(document.querySelector(s)).position;
+      return { burger: vis(document.getElementById('burger')), dock: document.querySelectorAll('.spa-tabbar').length, overflow: document.documentElement.scrollWidth > innerWidth,
+        barFull: bar.left >= 10 && bar.left <= 16 && innerWidth - bar.right >= 10 && innerWidth - bar.right <= 16 && bar.width > innerWidth - 34 && bar.height <= 56 && bar.top >= 10 && bar.top <= 16,
+        rowOk: row.length === 4 && inBar && Math.max(...row.map(cy)) - Math.min(...row.map(cy)) <= 1,
+        loupe: !!lp && Math.round(innerHeight - lp.bottom) === 20 && lp.left >= 10 && lp.left <= 16 && Math.round(lp.width) === Math.round(lp.height),
+        navBottom: !!nav && Math.round(innerHeight - nav.bottom) === 20 && nav.left > lp.right && innerWidth - nav.right <= 16 && nav.width > nav.height && Math.abs((nav.top + nav.height / 2) - (lp.top + lp.height / 2)) <= 1,
+        fixed: fx('.ux-bar') === 'fixed' && fx('.ux-nav') === 'fixed' && fx('#pill-search') === 'fixed', pb: parseFloat(cs.paddingBottom), pt: parseFloat(cs.paddingTop), barBottom: bar.bottom, navTop: nav.top,
+        tabs: tabs.map(e => (e.getAttribute('aria-label') || e.title || e.textContent).trim()).join('|'), iconOnly: tabs.every(e => e.getBoundingClientRect().width <= 46) }; });
+    T.check('телефон (портрет): бургера и старого нижнего дока нет, без горизонтальной прокрутки', !st.burger && !st.dock && !st.overflow, JSON.stringify(st));
+    T.check('телефон (портрет): сверху одна горизонтальная пилюля на всю ширину (поля 10–16px), в ней лого, чип v6, тема, уведомления в одну линию', st.barFull && st.rowOk, JSON.stringify(st));
+    T.check('телефон (портрет): снизу круглая Лупа слева и рядом справа пилюля из 3 иконок (Главная, Новости, Профиль), обе position: fixed; bottom: 20px', st.loupe && st.navBottom && st.fixed && st.iconOnly && st.tabs.split('|').length === 3 && /Главная/.test(st.tabs) && /Новости/.test(st.tabs) && /Профиль/.test(st.tabs), JSON.stringify(st));
+    T.check('телефон (портрет): центр свободен — padding-bottom 100px, padding-top под верхнюю пилюлю', st.pb >= 99.5 && st.pt >= st.barBottom, JSON.stringify(st));
+    await page.click('.ux-nav a[href="#news"]'); await sleep(900);
+    T.check('тап по «Новости» в правой пилюле переключает вкладку и хэш', await page.evaluate(() => amooreSPA.current() === 'news' && document.getElementById('view-news').classList.contains('is-active') && location.hash === '#news'));
+    await page.click('#pill-search'); await sleep(500);
+    const cm = await page.evaluate(() => { const o = document.getElementById('cmdk'); return { open: !!o && getComputedStyle(o).display !== 'none', text: document.body.innerText }; });
+    T.check('Лупа открывает модалку поиска: в ней «Чат» и «Экосистема» (разделы, которых нет в панели)', cm.open && /Чат/.test(cm.text) && /Экосистема/.test(cm.text));
     await page.context().close(); }
 
 
@@ -303,7 +319,7 @@ const SHOTS = path.join(__dirname, 'results', 'shots'); fs.mkdirSync(SHOTS, { re
     T.check('viewport-fit=cover включён', /viewport-fit=cover/.test(html));
     T.check('v4.4 плавающей кнопки #mobile-cta в разметке нет, а в CSS она display:none !important', !/id="mobile-cta"/.test(html) && /\.mobile-cta[^{]*\{\s*display:\s*none\s*!important/.test(css));
     T.check('safe-area-inset-* применён к шапке, меню, нижней панели, подвалу и модалке', ['.ux-topbar', '.ux-panel', 'footer'].every(sel => new RegExp(sel.replace('.', '\\.') + '[^{]*\\{[^}]*safe-area-inset', 's').test(css + fs.readFileSync(path.join(ROOT, 'amoore-theme.css'), 'utf8'))));
-    T.check('кэш: CSS/JS подключены с версией ?v=6.3.0', /style\.css\?v=6.3.0/.test(html) && /amoore-core\.js\?v=6.3.0/.test(html) && /landing\.js\?v=6.3.0/.test(html));
+    T.check('кэш: CSS/JS подключены с версией ?v=6.3.2', /style\.css\?v=6.3.2/.test(html) && /amoore-core\.js\?v=6.3.2/.test(html) && /landing\.js\?v=6.3.2/.test(html));
     const hdr = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8');
     T.check('_headers: CSS больше не «immutable на год»', !/\/\*\.css\s*\n\s*Cache-Control:[^\n]*immutable/.test(hdr)); }
 
@@ -343,19 +359,21 @@ const SHOTS = path.join(__dirname, 'results', 'shots'); fs.mkdirSync(SHOTS, { re
         tabs: [...document.querySelectorAll('#ux-nav .ux-tab')].filter(e => getComputedStyle(e).display !== 'none').map(e => ({ fs: parseFloat(getComputedStyle(e).fontSize), w: e.getBoundingClientRect().width, title: e.getAttribute('title') || '' })) };
     });
     const near = (a, b, e = 1.5) => Math.abs(a - b) <= e, L = g.loupe, tag = `${vw}×${vh}`;
-    T.check(`${tag}: Лупа видна и стоит слева внизу (поле 16px, 64×64)`, !!L && near(L.l, 16) && near(g.vh - L.b, 16) && near(L.w, 64) && near(L.h, 64), JSON.stringify(L));
+    const P = (g.vw < 768 && g.vh > g.vw) || g.vw < 568, U = P ? 52 : ((g.vh <= 520 && g.vw > g.vh) ? 48 : 64), GUT = 16 + U + 16, mL = P ? 12 : 16, mB = P ? 20 : 16;   // v6.3.2: портрет — 52 (лупа 12/20), альбом короткий — 48, планшет и ПК — 64
+    T.check(`${tag}: Лупа видна и стоит слева внизу (поле 12/20px в портрете, иначе 16px; 64×64 на десктопе, 48×48 на телефоне)`, !!L && near(L.l, mL) && near(g.vh - L.b, mB) && near(L.w, U) && near(L.h, U), JSON.stringify(L));
     T.check(`${tag}: бургера нет, горизонтальной прокрутки нет`, g.burger === 0 && g.hs <= 1, `${g.burger}/${g.hs}`);
-    if (vw < 900 && vh > vw - 1 || (vw < 640)) {
+    if ((vw < 768 && vh > vw) || vw < 568) {
       const D = g.dock;
-      T.check(`${tag}: телефон — padding-bottom ≥ 120px (док не перекрывает кнопки), padding-top ≥ 96px`, g.pb >= 119.5 && g.pt >= 95.5, `${g.pb}/${g.pt}`);
-      T.check(`${tag}: нижний док справа от Лупы — та же линия и высота, зазор 8px, правое поле 16px`, !!D && near(D.b, L.b) && near(D.h, L.h) && near(D.l - L.r, 8) && near(g.vw - D.r, 16), JSON.stringify(D));
+      T.check(`${tag}: телефон — нижнего дока нет: padding-bottom ≥ 100px (Лупа не перекрывает кнопки), padding-top ≥ 72px (под правой пилюлей)`, g.pb >= 99.5 && g.pt >= 71.5, `${g.pb}/${g.pt}`);
+      T.check(`${tag}: нижнего дока нет (элемента #spa-tabbar в разметке нет)`, !D && !(await page.$('#spa-tabbar')), JSON.stringify(D));
     } else {
       const N = g.nav, B = g.bar;
-      T.check(`${tag}: правая пилюля вертикальная: ширина 64, поле 16px, по центру высоты`, !!N && near(N.w, 64) && N.h > N.w && near(g.vw - N.r, 16) && near(N.cy, g.vh / 2, 2), JSON.stringify(N));
+      T.check(`${tag}: правая пилюля вертикальная: ширина = размер пилюли, поле 16px, по центру высоты`, !!N && near(N.w, U) && N.h > N.w && near(g.vw - N.r, 16) && near(N.cy, g.vh / 2, 2), JSON.stringify(N));
       T.check(`${tag}: в правой пилюле только значки (подпись скрыта, есть title)`, g.tabs.length >= 3 && g.tabs.every(x => x.fs === 0 && x.w <= 44.5 && x.title), JSON.stringify(g.tabs));
-      T.check(`${tag}: левая панель вертикальная, прижата к левому верхнему углу: поля 16px, ширина 64, высота > ширины`, !!B && near(B.l, 16) && near(B.t, 16) && near(B.w, 64) && B.h > B.w, JSON.stringify(B));
+      T.check(`${tag}: левая панель вертикальная, прижата к левому верхнему углу: поля 16px, ширина = размер пилюли, высота > ширины`, !!B && near(B.l, 16) && near(B.t, 16) && near(B.w, U) && B.h > B.w, JSON.stringify(B));
       const G = g.grid, G2 = g.grid2;
-      T.check(`${tag}: плитки растянуты: левый край = 16 + 64 + 16 (правее левой панели и Лупы), правый = ширина − 96 (до правой пилюли)`, !!G && !!G2 && near(G.l, 96) && near(G2.l, 96) && near(G.r, g.vw - 96) && near(G2.r, g.vw - 96), JSON.stringify([G, G2]));
+      const sym = (R) => !!R && R.l >= GUT - 1 && R.r <= g.vw - GUT + 1 && Math.abs((R.l - GUT) - (g.vw - GUT - R.r)) <= 2 && R.w >= Math.min(1200, g.vw - 2 * GUT) - 2;
+      T.check(`${tag}: плитки по центру между панелями: поля слева и справа равны, ширина = min(1200, свободное место), не заходят под пилюли`, sym(G) && sym(G2), JSON.stringify([G, G2]));
       T.check(`${tag}: левая панель и Лупа не заходят на контент (зазор ≥ 8px до плиток), панель и Лупа не пересекаются`, !!G && !!B && !!L && B.r + 8 <= G.l + 0.5 && L.r + 8 <= G.l + 0.5 && B.b + 8 <= L.t, JSON.stringify({ bar: B, loupe: L, grid: G }));
     }
     await page.context().close();

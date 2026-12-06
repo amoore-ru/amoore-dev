@@ -24,7 +24,7 @@ const withProfile = () => { const s = S.seed(); s.profiles = profiles(); s.busin
   { const { page, errors } = await open(withProfile());
     await sleep(500);
     T.check('на старте активна ровно одна вкладка — Главная', (await active(page)).join() === 'home');
-    T.check('в шапке 5 вкладок: Главная | Новости | Чат | Экосистема | Профиль', (await page.$$eval('.ux-nav a[data-spa-tab]', a => a.map(x => x.textContent.trim()))).join('|') === 'Главная|Новости|Чат|Экосистема|Профиль');
+    T.check('v6.3.2: в панели 3 раздела: Главная | Новости | Профиль; Чат и Экосистема убраны в Поиск (.ux-more)', (await page.$$eval('.ux-nav > a[data-spa-tab]', a => a.map(x => x.textContent.trim()))).join('|') === 'Главная|Новости|Профиль' && (await page.$$eval('.ux-more a[data-spa-tab]', a => a.map(x => x.textContent.trim()))).join('|') === 'Чат|Экосистема');
     await page.evaluate(() => { window.__marker = 'same-page'; });
     for (const [tab, sel] of [['news', '#news-list'], ['chat', '#chat-input'], ['ecosystem', '#ecosystem'], ['profile', '#profile'], ['home', '.hero']]) {
       { const sel = `.ux-nav a[data-spa-tab="${tab}"]`; if (await page.isVisible(sel)) await page.click(sel); else await page.evaluate(x => { location.hash = '#' + x; }, tab); } await sleep(250);   // v6.0.1: в пилюле 3 пункта, «Чат» и «Экосистема» открываются по хэшу
@@ -51,10 +51,10 @@ const withProfile = () => { const s = S.seed(); s.profiles = profiles(); s.busin
 
   { const { page } = await open(withProfile(), { mobile: true, viewport: { width: 390, height: 844 } });
     await sleep(500);
-    const bar = await page.$eval('#spa-tabbar', e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return { pos: c.position, disp: c.display, bottom: Math.round(innerHeight - r.bottom), n: e.querySelectorAll('a').length }; });
-    T.check('на мобильном внизу фиксированный таб-бар из 5 вкладок', bar.pos === 'fixed' && bar.disp !== 'none' && bar.bottom <= 16 && bar.n === 5, JSON.stringify(bar));
-    await page.tap('#spa-tabbar a[data-spa-tab="news"]'); await sleep(300);
-    T.check('тап по таб-бару переключает вкладку и подсвечивает её', (await active(page)).join() === 'news' && await page.$eval('#spa-tabbar a[data-spa-tab="news"]', a => a.classList.contains('active')));
+    const bar = await page.$$eval('.spa-tabbar, #spa-tabbar', e => e.length);
+    T.check('на мобильном нижнего таб-бара нет (удалён из разметки)', bar === 0, JSON.stringify(bar));
+    await page.tap('.ux-nav a[data-spa-tab="news"]'); await sleep(300);
+    T.check('тап по правой пилюле переключает вкладку и подсвечивает её', (await active(page)).join() === 'news' && await page.$eval('.ux-nav a[data-spa-tab="news"]', a => a.classList.contains('active')));
     T.check('нет горизонтальной прокрутки на 390px', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     await closeCtx(page); }
 
@@ -119,7 +119,7 @@ const withProfile = () => { const s = S.seed(); s.profiles = profiles(); s.busin
       { id: 'l1', name: 'Иван', contact: '@ivan', message: 'Нужен сайт', status: 'new', tags: [], created_at: new Date().toISOString() },
       { id: 'l2', name: '=HYPERLINK("evil")', contact: 'a@b.c', message: 'спам "кавычки"', status: 'new', tags: ['spam'], created_at: new Date().toISOString() }];
     seed.audit_logs = [{ id: 'g1', admin_id: 'a1', action: 'login', created_at: new Date().toISOString() }, { id: 'g2', admin_id: 'a1', action: 'password_change', created_at: new Date().toISOString() }, { id: 'g3', admin_id: 'a1', action: 'news_add', created_at: new Date().toISOString() }];
-    const { page, errors } = await H.openPage(b, 'http://localhost:8352/index.html', seed, { init: "localStorage.setItem('amoore_dev_auth', JSON.stringify({admin_id:'a1',email:'boss@amoore.ru',name:'Boss',nickname:'Boss',role:'super_admin',access_token:'tok',expires_at:Date.now()+3e6}));localStorage.setItem('amoore_dev_seen_version','6.3.0');" });
+    const { page, errors } = await H.openPage(b, 'http://localhost:8352/index.html', seed, { init: "localStorage.setItem('amoore_dev_auth', JSON.stringify({admin_id:'a1',email:'boss@amoore.ru',name:'Boss',nickname:'Boss',role:'super_admin',access_token:'tok',expires_at:Date.now()+3e6}));localStorage.setItem('amoore_dev_seen_version','6.3.2');" });
     await until(async () => page.$('#tab-leads'), 6000).catch(() => {});
     const tabVisible = await until(async () => page.$eval('#tab-leads', e => e.offsetParent !== null).catch(() => false), 8000);
     if (!tabVisible) { T.check('админка открылась (сессия подставлена)', false, 'вкладка Заявки не найдена'); }

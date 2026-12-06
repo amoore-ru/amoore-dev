@@ -43,8 +43,8 @@ check('токен SSO и ссылки стираются из адресной �
 check('нет innerHTML в amoore-id.js (XSS)', !/innerHTML/.test(idCode));
 
 // ---- версии
-const v = '6.3.0';
-check('AMOORE_VERSION в core', /AMOORE_VERSION(?: =|:) ?['"]6\.3\.0['"]/.test(read('amoore-ru/amoore-core.js')));
+const v = '6.3.2';
+check('AMOORE_VERSION в core', /AMOORE_VERSION(?: =|:) ?['"]6\.3\.2['"]/.test(read('amoore-ru/amoore-core.js')));
 for (const d of ['amoore-dev', 'amoore-ru', 'amoore-studio']) check(`changelog ${d}`, JSON.parse(read(`${d}/changelog.json`)).current === v);
 
 // ---- PWA

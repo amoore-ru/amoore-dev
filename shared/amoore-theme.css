@@ -1349,7 +1349,7 @@ html body.pill-shell .pill-search svg, html body.pill-nav #search-toggle svg { w
 
 /* ---------- ТЕЛЕФОН: узкий экран или портрет < 900px ----------
    Верх: одна пилюля (поле 16 со всех сторон, высота = модуль). Низ: Лупа слева + док навигации справа — одна высота, одна baseline. */
-@media (max-width: 899.98px) and (orientation: portrait), (max-width: 639.98px) {
+@media (max-width: 767.98px) and (orientation: portrait), (max-width: 567.98px) {
   html body.pill-shell .ux-topbar { height: auto; overflow: visible; clip-path: none; contain: none; top: var(--pl-y-t); left: var(--pl-x-l); right: var(--pl-x-r); }
   html body.pill-shell .ux-bar { display: flex; flex-direction: row; align-items: center; gap: var(--pl-gap); height: var(--pl-u); padding: 0 12px 0 16px; border-radius: 999px; }
   html body.pill-shell .ux-left { flex: 1 1 auto; min-width: 0; gap: var(--pl-gap); }
@@ -1383,7 +1383,7 @@ html body.pill-shell .pill-search svg, html body.pill-nav #search-toggle svg { w
 
 /* ---------- ДЕСКТОП / ПЛАНШЕТ / АЛЬБОМ: ≥ 900px или ландшафт ≥ 640px ----------
    Лево: вертикальная пилюля шириной = Лупа (общая ось) сверху + Лупа внизу. Право: вертикальная пилюля навигации по центру. */
-@media (min-width: 900px), (min-width: 640px) and (orientation: landscape) {
+@media (min-width: 768px), (min-width: 568px) and (orientation: landscape) {
   /* v6.2: левая панель — ВЕРТИКАЛЬНАЯ пилюля в левом верхнем углу: Лого → чип версии → Тема → Уведомления.
      Ширина = модуль (как у Лупы внизу слева) — обе круглые/овальные формы стоят на одной оси. */
   html body.pill-shell .ux-bar {
@@ -1439,7 +1439,7 @@ html body.pill-shell .pill-search svg, html body.pill-nav #search-toggle svg { w
   html body.pill-shell :is(.section, .hero) { padding-left: 0; padding-right: 0; }   /* общий край контента = поле 16px у пилюль */
   html body.pill-shell :is(.eco-grid, .feat-grid, .bento, .bento-grid, .sites-grid, .digest-grid, .detail-grid) { max-width: none; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
 }
-@media (min-width: 640px) and (max-height: 520px) and (orientation: landscape) {          /* альбомный телефон: пилюли компактнее, ширина-ось остаётся */
+@media (min-width: 568px) and (max-height: 520px) and (orientation: landscape) {          /* альбомный телефон: пилюли компактнее, ширина-ось остаётся */
   html body.pill-shell .ux-bar { gap: 8px; }
   html body.pill-shell .ux-nav { padding: 8px 0; gap: 4px; }
   html body.pill-shell .ux-nav .ux-tab { width: 40px; height: 40px; min-height: 40px; flex-basis: 40px; }
@@ -1460,7 +1460,7 @@ html body.pill-shell .hero { padding-top: 24px; padding-bottom: 16px; }
 html body.pill-shell :is(.btn, .aid-btn, .ux-chip, .chip) { -webkit-backdrop-filter: blur(calc(var(--nx-glass-blur, 22px) * .5)); backdrop-filter: blur(calc(var(--nx-glass-blur, 22px) * .5)); }
 
 /* ---------- Студия / Админка: то же поведение на десктопе ---------- */
-@media (min-width: 640px) and (orientation: landscape), (min-width: 900px) {
+@media (min-width: 568px) and (orientation: landscape), (min-width: 768px) {
   html body.pill-nav .ux-nav { overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
   html body.pill-nav .ux-nav::-webkit-scrollbar { display: none; }
     html body.pill-shell .main { max-width: none; box-sizing: border-box; padding-left: calc(var(--pl-x-l) + var(--pl-u) + var(--pl-m)); padding-right: calc(var(--pl-x-r) + var(--pl-nav-w) + var(--pl-m)); }
@@ -1497,7 +1497,7 @@ html body.pill-shell .ux-logout-inline { align-self: flex-start; margin-top: 8px
 html body.pill-shell :is(.stats-row, .digest-tiles, .widgets-row) {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 8px; align-items: stretch; align-content: start;
 }
-@media (max-width: 899.98px) and (orientation: portrait), (max-width: 639.98px) {
+@media (max-width: 767.98px) and (orientation: portrait), (max-width: 567.98px) {
   html body.pill-shell :is(.stats-row, .digest-tiles) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* тосты — над Лупой и доком, а не под ними */
   html body.pill-shell :is(.toast, #toast) { bottom: calc(var(--pl-y-b) + var(--pl-u) + var(--pl-m)) !important; }
@@ -1505,7 +1505,7 @@ html body.pill-shell :is(.stats-row, .digest-tiles, .widgets-row) {
 
 /* ---------- Прокрутка не прячет поля и кнопки под пилюлями ---------- */
 html:has(> body.pill-shell) { scroll-padding-top: calc(max(16px, env(safe-area-inset-top, 0px)) + 64px + 16px); scroll-padding-bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 64px + 16px); }
-@media (max-width: 899.98px) and (orientation: portrait), (max-width: 639.98px) {
+@media (max-width: 767.98px) and (orientation: portrait), (max-width: 567.98px) {
   /* телефон: низ контента не меньше 120px + безопасная зона, чтобы док не перекрывал кнопки и формы */
   html body.pill-shell { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important; }
   html body.pill-shell .main { padding-left: var(--pl-x-l); padding-right: var(--pl-x-r); }   /* общий край с пилюлями (на планшетной ширине .main давал 20px) */   /* !important: старые правила v5.8 (112px !important) иначе побеждают */
@@ -1585,12 +1585,12 @@ html body.pill-shell .spa-tabbar .spa-tab svg, html body.pill-shell :is(.ux-icon
 html body.pill-shell :is(.ux-icon-btn) svg { width: 20px; height: 20px; }
 html body.pill-shell .ux-nav .ux-tab:is(.active, [aria-current="page"]), html body.pill-shell .spa-tabbar .spa-tab:is(.active, [aria-current="page"]) { color: var(--nx-gold-text, var(--nx-gold)); background: rgba(var(--nx-gold-rgb), .14); border-color: rgba(var(--nx-gold-rgb), .4); box-shadow: none; }
 html body.pill-nav .ux-nav { justify-content: flex-start; gap: 4px; }
-@media (max-width: 899.98px) and (orientation: portrait), (max-width: 639.98px) {
+@media (max-width: 767.98px) and (orientation: portrait), (max-width: 567.98px) {
   html body.pill-nav .ux-nav .ux-tab { flex: 1 0 48px; width: auto; min-width: 48px; }
 }
 
 /* ---------- 4. Верхняя пилюля: от левого края, по ширине содержимого, не растягивается ---------- */
-@media (max-width: 899.98px) and (orientation: portrait), (max-width: 639.98px) {
+@media (max-width: 767.98px) and (orientation: portrait), (max-width: 567.98px) {
   html body.pill-shell .ux-topbar { right: auto; left: var(--pl-x-l); }
   html body.pill-shell .ux-bar { width: max-content; max-width: calc(100vw - var(--pl-x-l) - var(--pl-x-r)); padding: 0 12px; gap: 8px; }
   html body.pill-shell .ux-left { flex: 0 0 auto; gap: 8px; }
@@ -1640,7 +1640,7 @@ html body :is(.ux-notify, .bell-panel) {
 }
 html body :is(.ux-notify.is-open, .bell-panel:not([hidden])) { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition-delay: 0s; }
 html body .bell-panel[hidden] { display: flex; }
-@media (min-width: 900px), (min-width: 640px) and (orientation: landscape) {
+@media (min-width: 768px), (min-width: 568px) and (orientation: landscape) {
   html body :is(.ux-notify, .bell-panel) {
     left: calc(var(--pl-x-l, 16px) + var(--pl-u, 64px) + 8px); right: auto; top: var(--pl-y-t, 16px);
     width: min(380px, calc(100vw - var(--pl-x-l, 16px) - var(--pl-u, 64px) - 8px - var(--pl-nav-w, 64px) - var(--pl-x-r, 16px) - 16px));
@@ -1675,3 +1675,170 @@ html body .nx-cl-tab { color: var(--cl-muted); border-color: var(--cl-line); }
 html body .nx-cl-tab.on { color: var(--cl-ink); }
 html body .nx-cl-overlay .nx-cl-card { background: var(--cl-bg); color: var(--cl-ink); }
 :root[data-theme="light"] html body .nx-cl-overlay .nx-cl-card { box-shadow: 0 24px 60px rgba(0, 0, 0, .18); }
+/* =====================================================================
+   v6.3.1 «STRICT UI» — Этап 1: единая навигация. Грузится последним, перекрывает слои 13–31.
+   • нижних доков нет нигде (.spa-tabbar удалён из разметки, правила ниже — страховка);
+   • слева — ВЕРТИКАЛЬНАЯ пилюля (лого → чип версии → тема → уведомления), все элементы на одной оси;
+   • справа — навигация только иконками: на десктопе вертикально по центру высоты, на телефоне горизонтально сверху;
+   • разделы вне панели (.ux-more) остаются в DOM и доступны через Лупу (командная палитра);
+   • PWA (display-mode: standalone): размытие 10px и плотный фон.
+   ===================================================================== */
+html body.pill-shell .spa-tabbar { display: none !important; }
+html body.pill-shell .ux-more { display: none !important; }
+html body.pill-shell .ux-settings-link { display: none !important; }   /* «Настройки» — отдельный раздел панели */
+
+/* общая ось левой пилюли */
+html body.pill-shell .ux-bar { align-items: center; }
+html body.pill-shell :is(.ux-left, .ux-tools) { align-items: center; justify-content: flex-start; }
+html body.pill-shell :is(.ux-logo, .ux-chip, .ux-icon-btn, .bell-wrap) { margin: 0; align-self: center; }
+html body.pill-shell .bell-wrap { display: flex; justify-content: center; }
+html body.pill-shell .ux-left .ux-chip { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; text-align: center; line-height: 1; }
+
+/* ---------- ТЕЛЕФОН, ПОРТРЕТ (v6.3.2) ----------
+   Сверху — ОДНА горизонтальная пилюля на всю ширину (лого a., чип v6, тема, уведомления).
+   Снизу — парящая Лупа слева и пилюля навигации справа от неё. Центр свободен: padding-top/bottom под панели. */
+@media (max-width: 767.98px) and (orientation: portrait), (max-width: 567.98px) {
+  body.pill-shell { --pl-u: 52px; --pl-x-l: 12px; --pl-x-r: 12px; --pl-y-t: 12px; --pl-y-b: 20px; --pl-gap: 8px; }
+  html body.pill-shell .ux-topbar { position: fixed; top: 0; left: 0; right: 0; height: 0; overflow: visible; }
+  html body.pill-shell .ux-bar {
+    position: fixed; top: var(--pl-y-t); left: var(--pl-x-l); right: var(--pl-x-r); bottom: auto; width: auto !important; max-width: none; height: var(--pl-u); box-sizing: border-box;
+    flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px !important; border-radius: 999px;
+  }
+  html body.pill-shell .ux-left { flex-direction: row; align-items: center; gap: 8px; flex: 0 0 auto; width: auto; }
+  html body.pill-shell .ux-logo { flex-direction: row; }
+  html body.pill-shell .ux-name { display: none !important; }
+  html body.pill-shell :is(.ux-left .ux-chip, .ux-chip.nx-version-chip, .nx-version-chip) { min-width: 40px !important; min-height: 32px !important; padding: 0 10px; font-size: 12.5px; }
+  html body.pill-shell .ux-tools { flex-direction: row; align-items: center; gap: 6px; margin: 0 0 0 auto !important; }
+  html body.pill-shell .ux-tools [data-ux-theme] { order: 1; }
+  html body.pill-shell .ux-tools :is([data-ux-bell], .bell-wrap) { order: 2; }
+  html body.pill-shell .ux-icon-btn { width: 40px; height: 40px; flex: 0 0 40px; }
+  html body.pill-shell .ux-group, html body.pill-nav .ux-group { display: none !important; }
+  /* снизу: Лупа (слева, круглая) + пилюля навигации справа от неё; обе position: fixed; bottom: 20px */
+  html body.pill-shell .ux-nav, html body.pill-nav .ux-nav {
+    display: flex !important; position: fixed; top: auto !important; bottom: var(--pl-y-b) !important; left: calc(var(--pl-x-l) + var(--pl-u) + 8px) !important; right: var(--pl-x-r) !important; transform: none;
+    height: var(--pl-u); width: auto; max-width: none; box-sizing: border-box; flex-direction: row; align-items: center; justify-content: space-around; gap: 2px; padding: 4px 8px; border-radius: 999px;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  }
+  html body.pill-shell .ux-nav::-webkit-scrollbar { display: none; }
+  html body.pill-shell .ux-nav .ux-tab, html body.pill-nav .ux-nav .ux-tab { width: 44px !important; min-width: 44px !important; height: 44px; min-height: 44px !important; flex: 0 0 44px !important; padding: 0; }
+  /* центр свободен: сверху место под длинную пилюлю, снизу — под Лупу и навигацию (100px) */
+  html body.pill-shell { padding-top: calc(var(--pl-y-t) + var(--pl-u) + 12px) !important; padding-bottom: 100px !important; }
+  html body.pill-shell :is(.spa, .main, footer) { padding-left: 16px; padding-right: 16px; box-sizing: border-box; }
+  html body.pill-shell :is(.toast, #toast) { bottom: calc(var(--pl-y-b) + var(--pl-u) + 12px) !important; }
+  html body :is(.ux-notify, .bell-panel) { left: var(--pl-x-l); right: var(--pl-x-r); top: calc(var(--pl-y-t) + var(--pl-u) + 8px); }
+}
+
+/* ---------- ДЕСКТОП / ПЛАНШЕТ ---------- */
+@media (min-width: 768px), (min-width: 568px) and (orientation: landscape) {
+  html body.pill-shell .ux-nav { top: 50%; right: var(--pl-x-r); left: auto; transform: translateY(-50%); flex-direction: column; }
+}
+
+/* ---------- PWA: шапка не «мылится» и плотнее ---------- */
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+  body.pill-shell { --pl-blur: blur(10px) saturate(1.2); --pl-bg: color-mix(in srgb, var(--nx-bg, #000) 94%, transparent); --nx-glass-blur: 10px; }
+  html body :is(.ux-notify, .bell-panel) { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); background: color-mix(in srgb, var(--nx-bg, #000) 96%, transparent); }
+}
+/* =====================================================================
+   v6.3.1 «STRICT UI» — Этап 2: строгий визуал. Грузится после 32-v631-strict-nav.css.
+   Типографика 14–16px, компактные контролы 44–48px, жёсткие сетки (одинаковые ширина и высота карточек в ряду),
+   контраст «светлый текст на тёмном / тёмный на светлом», логотип «a.» на чёрном.
+   ===================================================================== */
+:root { --st-fs: 14.5px; --st-radius: 16px; --st-ctl: 44px; --st-content: 1200px; }
+
+/* ---------- 1. типографика: без гигантизма ---------- */
+html body { font-size: calc(var(--st-fs) * var(--fs, 1)); line-height: 1.5; }
+html body h1 { font-size: clamp(26px, 3.4vw, 36px) !important; font-weight: 700 !important; letter-spacing: -.02em; line-height: 1.15; }
+html body :is(.section, .spa-view, .main, .view) h2 { font-size: clamp(20px, 2.2vw, 26px) !important; font-weight: 700 !important; letter-spacing: -.015em; line-height: 1.2; margin-block: 0 8px; }
+html body :is(.section, .spa-view, .main, .view) h3 { font-size: 15px !important; font-weight: 600 !important; line-height: 1.3; }
+html body :is(.section-lead, .lead, .hero p) { font-size: calc(14.5px * var(--fs, 1)) !important; line-height: 1.5; }
+html body :is(.section-label, .eyebrow) { font-size: 11.5px; letter-spacing: .08em; font-weight: 600; }
+html body :is(h1, h2, h3, h4, strong, b) { font-synthesis: none; }
+html body :is(.section) { padding-block: clamp(20px, 3.4vw, 36px) !important; margin-block: 0 !important; }
+html body :is(.hero) { padding-block: clamp(20px, 4vw, 40px) clamp(16px, 3vw, 28px) !important; }
+html body :is(.hero-card, .glass-card, .eco-card, .feat-card, .bento-tile, .site-card, .stat-card, .cmd-card, .faq-item, .news-item, .start-step, .step-card, .v5-card) { border-radius: var(--st-radius); }
+html body :is(.eco-card, .feat-card, .bento-tile, .cmd-card, .site-card, .v5-card, .stat-card) { padding: 14px 16px !important; }
+html body :is(.eco-card, .feat-card, .bento-tile) :is(h3, strong, b) { font-size: 14.5px !important; }
+html body :is(.eco-card, .feat-card, .bento-tile) p { font-size: 13px; line-height: 1.45; }
+
+/* ---------- 2. контролы: компактные 44–48px ---------- */
+html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select) { min-height: var(--st-ctl); max-height: 48px; padding-block: 0; border-radius: 12px; font-size: 16px; line-height: 1.2; box-sizing: border-box; }
+html body textarea { min-height: 88px; padding: 11px 14px; border-radius: 12px; font-size: 16px; line-height: 1.4; box-sizing: border-box; }
+html body :is(.btn, button.btn, a.btn) { min-height: var(--st-ctl); padding: 0 18px; font-size: 14px; font-weight: 600; border-radius: 999px; }
+html body :is(.btn-lg, .btn.btn-lg) { min-height: 48px; padding: 0 22px; font-size: 14.5px; }
+html body :is(.btn-sm, .btn.btn-sm) { min-height: 36px; padding: 0 14px; font-size: 13px; }
+html body :is(.lead-field label, label) { font-size: 12.5px; font-weight: 500; }
+html body .lead-form { gap: 10px; padding: 18px; }
+
+/* ---------- 3. сетки: одинаковые колонки и высоты, контент по центру между панелями ---------- */
+html body.pill-shell :is(.spa-view > *, .main > *, .section, footer .footer-inner, .hero) { max-width: var(--st-content); margin-inline: auto; box-sizing: border-box; }
+html body :is(.eco-grid, .feat-grid, .bento, .cmd-grid, .stats-row, .site-grid, .template-grid) { display: grid; gap: 12px; max-width: none; align-items: stretch; grid-auto-rows: 1fr; }
+html body ol.steps { display: grid; gap: 10px; }
+/* десктоп ≥1025: 3–4 колонки */
+html body :is(.eco-grid, .feat-grid, .cmd-grid) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html body .bento { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html body .stats-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html body :is(.eco-grid, .feat-grid, .bento, .cmd-grid) > * { height: 100%; min-width: 0; box-sizing: border-box; }
+html body .faq-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: none; align-items: start; }
+html body .faq-list > .faq-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+html body .qr-box { max-width: none; padding: 16px; gap: 16px; }
+html body .qr-box :is(img, canvas, svg):first-child { width: 88px !important; height: 88px !important; }
+
+/* ---------- 4. контраст ---------- */
+html body .cta { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html body .cta-banner { background: var(--nx-surface) !important; color: var(--nx-ink) !important; border: 1px solid var(--lg-line, rgba(255,255,255,.12)); border-radius: 20px; padding: 28px 24px !important; box-shadow: none !important; filter: none !important; transform: none !important; }
+html body .cta-banner :is(h2, h3) { color: var(--nx-ink) !important; margin: 0 0 6px; }
+html body .cta-banner p { color: var(--nx-muted, color-mix(in srgb, var(--nx-ink) 62%, transparent)) !important; margin: 0 0 16px; font-size: 14.5px; }
+html body .cmd-card code { color: var(--nx-gold-text, var(--nx-gold, #d4af37)) !important; font-size: 14px; }
+html body .cmd-card > span { color: var(--nx-muted, color-mix(in srgb, var(--nx-ink) 62%, transparent)) !important; opacity: 1 !important; font-size: 13px; }
+html body .cmd-card code .copy-hint { opacity: .6; }
+html body :is(.glass-card, .eco-card, .feat-card, .bento-tile, .site-card, .news-item, .faq-item, .start-step, .step-card, .lead-form, .qr-box) { color: var(--nx-ink); }
+html body :is(.glass-card, .eco-card, .feat-card, .bento-tile, .site-card, .news-item, .faq-item, .start-step, .step-card, .lead-form, .qr-box) :is(p, small, li, span:not(.copy-hint)) { color: inherit; }
+html body :is(.eco-card, .feat-card, .bento-tile, .site-card) p { color: var(--nx-muted, color-mix(in srgb, var(--nx-ink) 62%, transparent)); }
+
+/* ---------- 5. логотип «a.» — строго, на чёрном ---------- */
+html body .ux-mark { background: #000 !important; color: #fff !important; border: 1px solid rgba(255,255,255,.14); box-shadow: none !important; font-weight: 700; letter-spacing: -.02em; }
+:root[data-theme="light"] body .ux-mark { border-color: rgba(0,0,0,.9); }
+
+/* ---------- 6. футер: версия — маленький бейдж, не главная кнопка ---------- */
+html body footer .version-btn { display: inline-flex; align-items: center; gap: 4px; white-space: pre; min-height: 32px !important; height: 32px; padding: 0 10px !important; font-size: 11.5px !important; font-weight: 500; border-radius: 999px; background: transparent !important; color: var(--nx-muted, inherit) !important; border: 1px solid var(--lg-line, rgba(255,255,255,.16)) !important; box-shadow: none !important; }
+html body footer { padding-block: 20px; font-size: 13px; }
+
+/* телефон, портрет (<768): строго 1 колонка (плитки статистики — 2×2) */
+@media (max-width: 767.98px) and (orientation: portrait), (max-width: 567.98px) {
+  html body :is(.eco-grid, .feat-grid, .bento, .cmd-grid) { grid-template-columns: 1fr; grid-auto-rows: auto; }
+  html body .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html body .faq-list { grid-template-columns: 1fr; }
+  html body .section { padding-block: 20px !important; }
+}
+/* альбом и планшет (568–1024): строго 2 колонки у карточек, FAQ и шагов (v6.3.2) */
+@media (min-width: 768px) and (max-width: 1024.98px), (min-width: 568px) and (max-width: 1024.98px) and (orientation: landscape) {
+  html body :is(.eco-grid, .feat-grid, .bento, .cmd-grid, .stats-row, .faq-list, .steps, .site-grid, .template-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-auto-rows: auto; }
+  html body :is(.eco-grid, .feat-grid, .bento, .cmd-grid) > * { height: auto; }
+  html body :is(.eco-grid, .feat-grid, .bento, .cmd-grid, .steps, .faq-list) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (min-width: 568px) and (max-height: 520px) and (orientation: landscape) {
+  body.pill-shell { --pl-u: 48px; }
+  html body.pill-shell :is(.spa, .main, footer) { padding-left: calc(var(--pl-x-l) + var(--pl-u) + var(--pl-m)); padding-right: calc(var(--pl-x-r) + var(--pl-u) + var(--pl-m)); box-sizing: border-box; }
+  html body.pill-shell .ux-nav { width: var(--pl-u); }
+  html body.pill-shell .ux-nav { max-height: calc(100vh - 2 * var(--pl-y-t)); overflow-y: auto; scrollbar-width: none; }
+  html body.pill-shell .ux-group { display: none !important; }   /* аккаунт — в «Настройках»; не наезжает на правую пилюлю */
+}
+
+/* ---------- Студия: кнопки и шапка страницы ---------- */
+html body :is(.secondary-button, .primary-button, .ghost-button, .danger-button) { min-height: var(--st-ctl); padding: 0 16px; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; white-space: nowrap; }
+html body .page-heading-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+html body .page-heading-actions > * { display: flex; }
+html body .page-heading-actions :is(.secondary-button, .primary-button, button, label) { width: 100%; }
+@media (max-width: 639.98px) {
+  html body .page-heading-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+}
+
+html body :is(.ux-chip, .nx-version-chip) { min-height: 32px; }
+html body.pill-shell :is(.ux-left .ux-chip, .nx-version-chip, .ux-chip) { min-height: 32px !important; }
+
+/* ---------- v6.3.2: никаких синих и фиолетовых оттенков — границы и акценты нейтральные ---------- */
+html body { --border: color-mix(in srgb, var(--nx-ink, #000) 14%, transparent); --border-strong: color-mix(in srgb, var(--nx-ink, #000) 26%, transparent); --purple-line: var(--border-strong); }
+html:root, html:root[data-theme] { --nx-violet-1: #000000; --nx-violet-2: #1b1b1b; }
+html body :is(.aid-cover, .user-banner) { background: linear-gradient(135deg, rgba(var(--nx-gold-rgb, 212, 175, 55), .35), rgba(0, 0, 0, .55)); }
+html body .page-heading-actions :is(button, label, .secondary-button, .ghost-button) { background: var(--nx-surface, transparent); border: 1px solid var(--border-strong); color: var(--nx-ink); border-radius: 999px; }
+html body .page-heading-actions :is(.primary-button, #new-project-button) { background: var(--nx-gold); color: #000; border-color: transparent; }

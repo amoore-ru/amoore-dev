@@ -1,0 +1,239 @@
+{
+  "suite": "v51",
+  "total": 46,
+  "passed": 46,
+  "failed": 0,
+  "rows": [
+    {
+      "title": "на старте активна ровно одна вкладка — Главная",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "v6.3.2: в панели 3 раздела: Главная | Новости | Профиль; Чат и Экосистема убраны в Поиск (.ux-more)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "вкладка «news»: активна одна, hash=#news, содержимое видно",
+      "ok": true,
+      "detail": "news #news true"
+    },
+    {
+      "title": "вкладка «chat»: активна одна, hash=#chat, содержимое видно",
+      "ok": true,
+      "detail": "chat #chat true"
+    },
+    {
+      "title": "вкладка «ecosystem»: активна одна, hash=#ecosystem, содержимое видно",
+      "ok": true,
+      "detail": "ecosystem #ecosystem true"
+    },
+    {
+      "title": "вкладка «profile»: активна одна, hash=#profile, содержимое видно",
+      "ok": true,
+      "detail": "profile #profile true"
+    },
+    {
+      "title": "вкладка «home»: активна одна, hash=#home, содержимое видно",
+      "ok": true,
+      "detail": "home #home true"
+    },
+    {
+      "title": "страница не перезагружалась при переключении (маркер window жив)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "неактивные вкладки скрыты через display:none",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "у активной вкладки aria-current=\"page\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "кнопка «Назад» возвращает на прошлую вкладку",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "якорь #features открывает Главную и прокручивает к разделу",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "нет ошибок JS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "открытие /#chat сразу показывает «Чат» (без мигания Главной)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "после обновления страницы остаёмся на вкладке «Чат»",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "на мобильном нижнего таб-бара нет (удалён из разметки)",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "title": "тап по правой пилюле переключает вкладку и подсвечивает её",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "нет горизонтальной прокрутки на 390px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "вкладка «Профиль» показывает панель Amoore ID с 3 блоками",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "«Бизнес-ассистент»: заглушка «В разработке», форма не показывается",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "Rewards: баланс и ссылка ?ref=USERNAME",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "Безопасность: «Завершить все другие сессии» вызывает revoke_other_sessions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "смена пароля пишет событие password_change в журнал",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "нет ошибок JS в профиле",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "deep link #profile/business сразу открывает «Бизнес-ассистент»",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "без входа вкладка «Профиль» предлагает войти",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "?ref=USERNAME → claim_referral вызван с username пригласившего",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "параметр ?ref стёрт из адреса",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "невалидный ref игнорируется",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "#u/username открывает публичную страницу",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "показаны био (как текст, без HTML), аватарка",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "в списке только публичные сайты (rel=noopener nofollow)",
+      "ok": true,
+      "detail": "[[\"Мой лендинг\",\"https://tester.example/\",\"noopener nofollow ugc\"]]"
+    },
+    {
+      "title": "email и роль не раскрываются",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "нет ошибок JS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "скрытый профиль (is_public=false) не показывается",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "хостинг: /u/username → /#u/username (vercel.json и _redirects)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "карточки заявок используют .lead-card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": ".lead-card: column, без space-between, gap 12px",
+      "ok": true,
+      "detail": "{\"d\":\"column\",\"j\":\"flex-start\",\"g\":\"10px\"}"
+    },
+    {
+      "title": "теги VIP / Спам / В ожидании на каждой заявке",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "клик по тегу сохраняет tags в БД",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "фильтр «ВИП» оставляет одну заявку (с тегом vip)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "фильтр «Все» возвращает обе заявки",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "title": "«Экспорт в CSV»: файл .csv, заголовок и строки заявок, BOM",
+      "ok": true,
+      "detail": "﻿id,created_at,name,contact,message,status,tags\r\n\"l1\",\"2026-12-05T19:17:06.843Z\",\"Иван\",\"'@ivan\",\"Нужен сайт\",\"new\",\"VIP\"\r\n\"l2\",\"2026-12-05T19:17:06.843Z\",\"'=HY"
+    },
+    {
+      "title": "CSV: формулы Excel экранированы, кавычки удвоены",
+      "ok": true,
+      "detail": "﻿id,created_at,name,contact,message,status,tags\r\n\"l1\",\"2026-12-05T19:17:06.843Z\",\"Иван\",\"'@ivan\",\"Нужен сайт\",\"new\",\"VIP\"\r\n\"l2\",\"2026-12-05T19:17:06.843Z\",\"'=HYPERLINK(\"\"evil\"\")\",\"a@b.c\",\"спам \"\"кавычки\"\"\",\"new\",\"Спам\""
+    },
+    {
+      "title": "журнал: фильтр по типу события (Смена пароля) оставляет нужные записи",
+      "ok": true,
+      "detail": "3 → 1"
+    },
+    {
+      "title": "нет ошибок JS в админке",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "extra": null
+}

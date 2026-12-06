@@ -32,7 +32,7 @@
     // Глобальная версия экосистемы: админка, лендинг и студия сверяются по ней.
     // Версия из кода — ФОЛЛБЭК. Живая версия тянется из БД (global_settings.changelog, последняя запись):
     // так версиями управляют из админки, не трогая код. База недоступна → остаётся v4.0.0.
-    AMOORE_VERSION: "6.3.0",
+    AMOORE_VERSION: "6.3.2",
     client: null,
     cfg: null,
     // строка ecosystem_sites для этого сайта
@@ -1428,8 +1428,9 @@
     captureGodParam();
     if (window.supabase && window.supabase.createClient) {
       S.client = window.supabase.createClient(SB_URL, SB_ANON, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "amoore-core-" + SITE_ID }
+        auth: Object.assign({ persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "amoore-core-" + SITE_ID }, window.amooreSessionStorage ? { storage: window.amooreSessionStorage } : {})
       });
+      if (window.amooreKeepSession) window.amooreKeepSession(S.client);
     } else {
       console.warn("[amoore-core] supabase-js не загружен — работаем через REST");
       S.client = null;

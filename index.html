@@ -41,10 +41,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <script src="amoore-ux.js?v=6.3.0"></script>
-  <link rel="stylesheet" href="style.css?v=6.3.0">
-  <link rel="stylesheet" href="amoore-theme.css?v=6.3.0">
-  <link rel="stylesheet" href="dev-theme.css?v=6.3.0">
+  <script src="amoore-ux.js?v=6.3.2"></script>
+  <link rel="stylesheet" href="style.css?v=6.3.2">
+  <link rel="stylesheet" href="amoore-theme.css?v=6.3.2">
+  <link rel="stylesheet" href="dev-theme.css?v=6.3.2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="pill-shell pill-nav">
@@ -88,14 +88,13 @@
       <div class="ux-panel" id="ux-panel">
         <nav class="ux-nav" id="ux-nav" aria-label="Навигация">
           <button type="button" class="ux-tab active" data-view="dashboard" id="tab-dashboard">Дашборд</button>
-          <button type="button" class="ux-tab" data-view="news" id="tab-news">Новости</button>
-          <button type="button" class="ux-tab" data-view="media" id="tab-media">Медиа</button>
-          <button type="button" class="ux-tab" data-view="digest" id="tab-digest">Дайджест</button>
-          <button type="button" class="ux-tab" data-view="team" id="tab-team">Команда</button>
-<button type="button" class="ux-tab" data-view="people" id="tab-people" style="display:none">Люди</button>
           <button type="button" class="ux-tab" data-view="logs" id="tab-logs">Логи</button>
+          <button type="button" class="ux-tab" data-view="team" id="tab-team">Команда</button>
           <button type="button" class="ux-tab" data-view="leads" id="tab-leads">Заявки<span class="ux-badge" id="leads-badge" hidden aria-label="Новых заявок">0</span></button>
+          <button type="button" class="ux-tab" data-view="news" id="tab-news">Новости</button>
+          <button type="button" class="ux-tab" data-view="settings" id="tab-settings">Настройки</button>
         </nav>
+        <div class="ux-more" id="ux-more" hidden aria-hidden="true"><button type="button" class="ux-tab" data-view="media" id="tab-media">Медиа</button><button type="button" class="ux-tab" data-view="digest" id="tab-digest">Дайджест</button><button type="button" class="ux-tab" data-view="people" id="tab-people" style="display:none">Люди</button></div>
         <div class="ux-group">
           <a class="ux-icon-btn ux-settings-link" data-ux-settings href="#settings" title="Настройки" aria-label="Настройки" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
           <div class="ux-user" data-ux-user hidden><span class="ux-avatar" data-ux-avatar aria-hidden="true"></span><span class="ux-user-name" data-ux-user-name></span></div>
@@ -527,11 +526,11 @@
   </div>
 
   <div class="toast" id="toast"></div>
-  <script src="amoore-id.js?v=6.3.0"></script>
-<script src="amoore-pwa.js?v=6.3.0" defer></script>
-<script src="amoore-cmdk.js?v=6.3.0" defer></script>
-  <script src="digest.js?v=6.3.0"></script>
-  <script src="app.js?v=6.3.0"></script>
-  <script src="amoore-admin-v5.js?v=6.3.0"></script>
+  <script src="amoore-id.js?v=6.3.2"></script>
+<script src="amoore-pwa.js?v=6.3.2" defer></script>
+<script src="amoore-cmdk.js?v=6.3.2" defer></script>
+  <script src="digest.js?v=6.3.2"></script>
+  <script src="app.js?v=6.3.2"></script>
+  <script src="amoore-admin-v5.js?v=6.3.2"></script>
 </body>
 </html>
