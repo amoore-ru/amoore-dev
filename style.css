@@ -1236,7 +1236,8 @@ textarea:focus{
   .site-card-side { align-self: flex-end; }
 }
 /* ===== Clean Build v1.0: mobile / Telegram WebView hardening ===== */
-html, body{ max-width: 100%; overflow-x: hidden; }
+html{ max-width: 100%; overflow-x: hidden; }   /* v6.4.0: только html — см. amoore-theme.css §35 */
+body{ max-width: 100%; }
 input, select, textarea, .banner-input{ font-size: calc(16px * var(--fs, 1)) !important; } /* iOS не зумит поля */
 .toast {
   bottom: calc(24px + env(safe-area-inset-bottom, 0px));

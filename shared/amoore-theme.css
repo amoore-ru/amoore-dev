@@ -1694,7 +1694,7 @@ html body.pill-shell :is(.ux-logo, .ux-chip, .ux-icon-btn, .bell-wrap) { margin:
 html body.pill-shell .bell-wrap { display: flex; justify-content: center; }
 html body.pill-shell .ux-left .ux-chip { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; text-align: center; line-height: 1; }
 
-/* ---------- ТЕЛЕФОН, ПОРТРЕТ (v6.3.2) ----------
+/* ---------- ТЕЛЕФОН, ПОРТРЕТ (v6.4.0) ----------
    Сверху — ОДНА горизонтальная пилюля на всю ширину (лого a., чип v6, тема, уведомления).
    Снизу — парящая Лупа слева и пилюля навигации справа от неё. Центр свободен: padding-top/bottom под панели. */
 @media (max-width: 767.98px) and (orientation: portrait), (max-width: 567.98px) {
@@ -1810,7 +1810,7 @@ html body footer { padding-block: 20px; font-size: 13px; }
   html body .faq-list { grid-template-columns: 1fr; }
   html body .section { padding-block: 20px !important; }
 }
-/* альбом и планшет (568–1024): строго 2 колонки у карточек, FAQ и шагов (v6.3.2) */
+/* альбом и планшет (568–1024): строго 2 колонки у карточек, FAQ и шагов (v6.4.0) */
 @media (min-width: 768px) and (max-width: 1024.98px), (min-width: 568px) and (max-width: 1024.98px) and (orientation: landscape) {
   html body :is(.eco-grid, .feat-grid, .bento, .cmd-grid, .stats-row, .faq-list, .steps, .site-grid, .template-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-auto-rows: auto; }
   html body :is(.eco-grid, .feat-grid, .bento, .cmd-grid) > * { height: auto; }
@@ -1836,9 +1836,98 @@ html body .page-heading-actions :is(.secondary-button, .primary-button, button, 
 html body :is(.ux-chip, .nx-version-chip) { min-height: 32px; }
 html body.pill-shell :is(.ux-left .ux-chip, .nx-version-chip, .ux-chip) { min-height: 32px !important; }
 
-/* ---------- v6.3.2: никаких синих и фиолетовых оттенков — границы и акценты нейтральные ---------- */
+/* ---------- v6.4.0: никаких синих и фиолетовых оттенков — границы и акценты нейтральные ---------- */
 html body { --border: color-mix(in srgb, var(--nx-ink, #000) 14%, transparent); --border-strong: color-mix(in srgb, var(--nx-ink, #000) 26%, transparent); --purple-line: var(--border-strong); }
 html:root, html:root[data-theme] { --nx-violet-1: #000000; --nx-violet-2: #1b1b1b; }
 html body :is(.aid-cover, .user-banner) { background: linear-gradient(135deg, rgba(var(--nx-gold-rgb, 212, 175, 55), .35), rgba(0, 0, 0, .55)); }
 html body .page-heading-actions :is(button, label, .secondary-button, .ghost-button) { background: var(--nx-surface, transparent); border: 1px solid var(--border-strong); color: var(--nx-ink); border-radius: 999px; }
 html body .page-heading-actions :is(.primary-button, #new-project-button) { background: var(--nx-gold); color: #000; border-color: transparent; }
+/* ============================================================================================================
+   v6.4.0 «BRAND» — логотип «a.» из кита v4 вместо текстового «a.»: плитка в шапке, аватар чата, вход в Core, декор Студии.
+   Цвета плиток — из README кита: ai #D8BE86 (лендинг) · studio #F4F1EA · core #120B22. Бренд страницы задаёт <html data-brand>.
+   ============================================================================================================ */
+html { --am-tile: #D8BE86; --am-fg: #0A0A0A; --am-dot: #FFFFFF; --am-line: rgba(10,10,10,.22); }                  /* a. ai — лендинг (ecosystem) */
+html[data-brand="studio"] { --am-tile: #F4F1EA; --am-fg: #0A0A0A; --am-dot: #B08D4A; --am-line: rgba(10,10,10,.30); }
+html[data-brand="core"] { --am-tile: #120B22; --am-fg: #ECE9F5; --am-dot: #A98BF5; --am-line: rgba(169,139,245,.55); }
+
+.am-glyph { display: block; width: 100%; height: auto; overflow: visible; }
+.am-glyph .am-dot { fill: var(--am-dot, currentColor); }
+
+/* плитка в верхней пилюле (было: чёрный квадрат с текстом «a.») */
+html body .ux-mark { background: var(--am-tile) !important; color: var(--am-fg) !important; border: 1px solid var(--am-line); box-shadow: none !important; font-size: 0; line-height: 0; padding: 0; }
+html:root[data-theme="light"] body .ux-mark { border-color: var(--am-line); }
+html body .ux-mark .am-glyph { width: 25px; }
+html[data-brand="studio"]:root[data-theme="dark"] body .ux-mark { border-color: rgba(244,241,234,.55); }   /* кремовая плитка на тёмной пилюле — тонкий светлый контур */
+html body .ux-logo:focus-visible { outline: 2px solid var(--nx-gold, #D8BE86); outline-offset: 3px; border-radius: 14px; }
+
+/* аватар «amoore» в чате лендинга — плитка a. ai */
+html body .live-chat-avatar { background: #D8BE86; color: #0A0A0A; --am-dot: #FFFFFF; border: 1px solid rgba(10,10,10,.22); font-size: 0; line-height: 0; }
+html body .live-chat-avatar .am-glyph { width: 62%; }
+
+/* экран входа в Core */
+html body .login-logo .mark { background: var(--am-tile); color: var(--am-fg); border: 1px solid var(--am-line); box-shadow: 0 12px 32px rgba(0,0,0,.38); font-size: 0; line-height: 0; }
+html body .login-logo .mark .am-glyph { width: 62%; }
+
+/* декор приветствия в Студии */
+html body .welcome-decoration { font-size: 0; line-height: 0; }
+html body .welcome-decoration .am-glyph { width: 46px; --am-dot: #D8BE86; }
+
+/* точка в бейдже лендинга: в светлой теме --accent чёрный → точка выглядела серым «зрачком»; берём бронзу бренда (--am-dot студии) */
+:root[data-theme="light"] body .hero-badge::before { background: #B08D4A; box-shadow: 0 0 0 3px rgba(176,141,74,.24); }
+/* ============================================================================================================
+   v6.4.0 — ФИКС СКРОЛЛА НА ТЕЛЕФОНАХ (Android Chrome / Firefox / Яндекс).
+   Причины: (1) body{overscroll-behavior-y:none} перехватывал жест; (2) overflow-x:hidden одновременно на html И body делает body
+   вторым «скролл-контейнером» — мобильные браузеры начинают крутить его вместо страницы и вертикальный скролл замирает.
+   Решение: горизонтальную обрезку держит ТОЛЬКО html (он уходит во вьюпорт), body ничего не обрезает; где поддерживается — overflow-x:clip
+   (не создаёт скролл-контейнер вовсе). Вертикальный overflow не трогаем нигде.
+   ============================================================================================================ */
+html { max-width: 100%; overflow-x: hidden; overflow-y: auto; }
+html body { max-width: 100%; overflow-x: visible; overflow-y: visible; overscroll-behavior-y: auto; }
+@supports (overflow: clip) {
+  html { overflow-x: clip; overflow-y: auto; }
+  html body { overflow-x: clip; overflow-y: visible; }
+}
+html body.pill-shell { overflow-y: visible; }
+/* ============================================================================================================
+   v6.4.0 — (1) БЕЗОПАСНЫЕ ЗОНЫ в PWA (Dynamic Island, часы, индикатор «домой»); (2) отступ снизу под панель; (3) слайдер-капсула навигации.
+   ============================================================================================================ */
+
+/* (1) На телефоне в портрете v6.4.0 жёстко ставил --pl-y-t: 12px и терял env(safe-area-inset-top) — в режиме приложения (standalone)
+   верхняя пилюля уезжала под вырез и часы. Теперь отступ = безопасная зона + 12px (в обычном браузере env = 0 → те же 12px). */
+@media (max-width: 767.98px) and (orientation: portrait), (max-width: 567.98px) {
+  body.pill-shell {
+    --pl-x-l: max(12px, env(safe-area-inset-left, 0px)); --pl-x-r: max(12px, env(safe-area-inset-right, 0px));
+    --pl-y-t: calc(env(safe-area-inset-top, 0px) + 12px); --pl-y-b: calc(env(safe-area-inset-bottom, 0px) + 20px);
+  }
+  /* (2) нижняя панель не должна перекрывать последний блок (кнопка QR и т.п.): 120px + нижняя безопасная зона */
+  html body.pill-shell { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+@media (display-mode: standalone) {
+  html body.pill-shell { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+
+/* (3) слайдер: капсула-подложка (Liquid Glass) под активной вкладкой */
+html body .ux-nav-ind {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 0; pointer-events: none; opacity: 0; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(var(--nx-gold-rgb, 212,175,55), .26), rgba(var(--nx-gold-rgb, 212,175,55), .10));
+  box-shadow: inset 0 0 0 1px rgba(var(--nx-gold-rgb, 212,175,55), .45), inset 0 1px 0 rgba(255,255,255,.28), 0 6px 18px rgba(0,0,0,.22);
+  -webkit-backdrop-filter: blur(10px) saturate(1.5); backdrop-filter: blur(10px) saturate(1.5);
+  transition: transform .42s cubic-bezier(.34, 1.36, .5, 1), width .42s cubic-bezier(.34, 1.36, .5, 1), height .42s cubic-bezier(.34, 1.36, .5, 1), opacity .2s linear;
+  will-change: transform;
+}
+html body .ux-nav-ind.on { opacity: 1; }
+html body .ux-nav-ind.noanim { transition: none; }
+:root[data-theme="light"] body .ux-nav-ind { box-shadow: inset 0 0 0 1px rgba(var(--nx-gold-rgb, 212,175,55), .55), inset 0 1px 0 rgba(255,255,255,.7), 0 6px 16px rgba(0,0,0,.10); }
+html body .ux-nav.has-ind > .ux-tab { position: relative; z-index: 1; }
+html body .ux-nav.has-ind > .ux-tab.active, html body .ux-nav.has-ind > .ux-tab[aria-current="page"] { background: transparent !important; box-shadow: none !important; }
+@media (prefers-reduced-motion: reduce) { html body .ux-nav-ind { transition: none; } }
+
+/* (3b) Liquid Glass панелей на телефоне: лендинг глушил backdrop-filter у ВСЕХ элементов (лаги в Telegram WebView). Размытие возвращаем только
+   трём маленьким пилюлям (верхняя, нижняя, Лупа) + капсуле — это дёшево, а стекло видно; фон полупрозрачный, контент просвечивает. */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  html body.pill-shell :is(.ux-nav, .spa-tabbar, .pill-search), html body.pill-shell .ux-bar::before, html body .ux-nav-ind {
+    -webkit-backdrop-filter: blur(18px) saturate(1.6) !important; backdrop-filter: blur(18px) saturate(1.6) !important;
+  }
+  html body.pill-shell :is(.ux-nav, .spa-tabbar, .pill-search) { background: color-mix(in srgb, var(--nx-bg, #000) 56%, transparent) !important; }
+  html body.pill-shell .ux-bar::before { background: color-mix(in srgb, var(--nx-bg, #000) 56%, transparent); }
+}

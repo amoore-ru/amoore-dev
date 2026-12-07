@@ -96,7 +96,7 @@ const SHOTS = path.join(__dirname, 'results', 'shots'); fs.mkdirSync(SHOTS, { re
   { const { page } = await open();
     await sleep(800);
     const info = await page.evaluate(() => ({ v: window.AMOORE_VERSION, api: window.amooreCore && window.amooreCore.version, st: window.AMOORE_STATE && window.AMOORE_STATE.version, ftr: document.querySelector('.version-btn [data-amoore-version]').textContent }));
-    T.check('AMOORE_VERSION = 6.3.2 (core, state, API)', info.v === '6.3.2' && info.api === '6.3.2' && info.st === '6.3.2', JSON.stringify(info));
+    T.check('AMOORE_VERSION = 6.4.0 (core, state, API)', info.v === '6.4.0' && info.api === '6.4.0' && info.st === '6.4.0', JSON.stringify(info));
     T.check('в подвале показана «Версия v6» (на главном экране — только мажор, без точек)', info.ftr === 'v6', info.ftr);
     await page.click('#version-btn');
     await until(async () => (await page.$$('#nx-changelog.open .nx-cl-entry')).length >= 3, 3000);
@@ -222,7 +222,7 @@ const SHOTS = path.join(__dirname, 'results', 'shots'); fs.mkdirSync(SHOTS, { re
     await page.context().close(); }
   { const { page } = await open(S.seed(), { mobile: true, viewport: { width: 390, height: 844 } });
     await sleep(600);
-    // v6.3.2: сверху одна пилюля на всю ширину (лого, чип, тема, уведомления); снизу Лупа слева + пилюля из 3 иконок справа, обе парят на bottom 20px
+    // v6.4.0: сверху одна пилюля на всю ширину (лого, чип, тема, уведомления); снизу Лупа слева + пилюля из 3 иконок справа, обе парят на bottom 20px
     const st = await page.evaluate(() => { const vis = e => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
       const R = s => { const e = document.querySelector(s); return e && vis(e) ? e.getBoundingClientRect() : null; };
       const bar = R('.ux-bar'), nav = R('.ux-nav'), lp = R('#pill-search');
@@ -319,7 +319,7 @@ const SHOTS = path.join(__dirname, 'results', 'shots'); fs.mkdirSync(SHOTS, { re
     T.check('viewport-fit=cover включён', /viewport-fit=cover/.test(html));
     T.check('v4.4 плавающей кнопки #mobile-cta в разметке нет, а в CSS она display:none !important', !/id="mobile-cta"/.test(html) && /\.mobile-cta[^{]*\{\s*display:\s*none\s*!important/.test(css));
     T.check('safe-area-inset-* применён к шапке, меню, нижней панели, подвалу и модалке', ['.ux-topbar', '.ux-panel', 'footer'].every(sel => new RegExp(sel.replace('.', '\\.') + '[^{]*\\{[^}]*safe-area-inset', 's').test(css + fs.readFileSync(path.join(ROOT, 'amoore-theme.css'), 'utf8'))));
-    T.check('кэш: CSS/JS подключены с версией ?v=6.3.2', /style\.css\?v=6.3.2/.test(html) && /amoore-core\.js\?v=6.3.2/.test(html) && /landing\.js\?v=6.3.2/.test(html));
+    T.check('кэш: CSS/JS подключены с версией ?v=6.4.0', /style\.css\?v=6.4.0/.test(html) && /amoore-core\.js\?v=6.4.0/.test(html) && /landing\.js\?v=6.4.0/.test(html));
     const hdr = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8');
     T.check('_headers: CSS больше не «immutable на год»', !/\/\*\.css\s*\n\s*Cache-Control:[^\n]*immutable/.test(hdr)); }
 
@@ -359,7 +359,7 @@ const SHOTS = path.join(__dirname, 'results', 'shots'); fs.mkdirSync(SHOTS, { re
         tabs: [...document.querySelectorAll('#ux-nav .ux-tab')].filter(e => getComputedStyle(e).display !== 'none').map(e => ({ fs: parseFloat(getComputedStyle(e).fontSize), w: e.getBoundingClientRect().width, title: e.getAttribute('title') || '' })) };
     });
     const near = (a, b, e = 1.5) => Math.abs(a - b) <= e, L = g.loupe, tag = `${vw}×${vh}`;
-    const P = (g.vw < 768 && g.vh > g.vw) || g.vw < 568, U = P ? 52 : ((g.vh <= 520 && g.vw > g.vh) ? 48 : 64), GUT = 16 + U + 16, mL = P ? 12 : 16, mB = P ? 20 : 16;   // v6.3.2: портрет — 52 (лупа 12/20), альбом короткий — 48, планшет и ПК — 64
+    const P = (g.vw < 768 && g.vh > g.vw) || g.vw < 568, U = P ? 52 : ((g.vh <= 520 && g.vw > g.vh) ? 48 : 64), GUT = 16 + U + 16, mL = P ? 12 : 16, mB = P ? 20 : 16;   // v6.4.0: портрет — 52 (лупа 12/20), альбом короткий — 48, планшет и ПК — 64
     T.check(`${tag}: Лупа видна и стоит слева внизу (поле 12/20px в портрете, иначе 16px; 64×64 на десктопе, 48×48 на телефоне)`, !!L && near(L.l, mL) && near(g.vh - L.b, mB) && near(L.w, U) && near(L.h, U), JSON.stringify(L));
     T.check(`${tag}: бургера нет, горизонтальной прокрутки нет`, g.burger === 0 && g.hs <= 1, `${g.burger}/${g.hs}`);
     if ((vw < 768 && vh > vw) || vw < 568) {

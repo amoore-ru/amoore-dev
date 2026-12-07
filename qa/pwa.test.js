@@ -7,11 +7,12 @@ let pass = 0, fail = 0;
 const check = (name, ok, extra) => { ok ? pass++ : (fail++, console.error('  ✗', name, extra || '')); };
 const pngSize = (p) => { const b = fs.readFileSync(path.join(ROOT, p)); return b.readUInt32BE(0) === 0x89504e47 ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; };
 
-const SITES = { 'amoore-ru': '#000000', 'amoore-studio': '#000000', 'amoore-dev': '#000000' };
+const SITES = { 'amoore-ru': '#000000', 'amoore-studio': '#000000', 'amoore-dev': '#000000' };   // цвет <meta theme-color> страниц (чёрный под фон сайта)
+const MANIFEST_BG = { 'amoore-ru': '#0A0A0A', 'amoore-studio': '#F4F1EA', 'amoore-dev': '#120B22' };   // v6.4.0: фон manifest = плитка иконки из кита (ai / studio / core)
 for (const [s, color] of Object.entries(SITES)) {
   let m; try { m = JSON.parse(read(`${s}/manifest.json`)); } catch (e) { check(`${s}: manifest.json читается`, false, e.message); continue; }
   check(`${s}: manifest display=standalone, scope=/, start_url`, m.display === 'standalone' && m.scope === '/' && /^\/\?source=pwa/.test(m.start_url));
-  check(`${s}: manifest цвета = ${color}`, m.theme_color === color && m.background_color === color);
+  check(`${s}: manifest цвета = ${MANIFEST_BG[s]} (плитка иконки кита)`, m.theme_color === MANIFEST_BG[s] && m.background_color === MANIFEST_BG[s]);
   check(`${s}: manifest name/short_name/lang`, !!m.name && !!m.short_name && m.lang === 'ru');
   const icons = m.icons || [];
   let okFiles = icons.length > 0;
@@ -47,7 +48,11 @@ check('sw.js: fallback навигации → offline.html', /caches\.match\('of
 const pw = read('amoore-ru/amoore-pwa.js');
 check('amoore-pwa.js: standalone-отступы только для body:not(.pill-shell) (safe-area считают пилюли)', /display-mode:standalone\)\{body:not\(\.pill-shell\)\{/.test(pw));
 check('amoore-pwa.js: нет ссылок на старые иконки и старый цвет', !/android-chrome|070b16/.test(pw));
-for (const f of ['sw.js', 'amoore-pwa.js', 'offline.html']) for (const s of ['amoore-studio', 'amoore-dev']) check(`${f}: ${s} идентичен amoore-ru`, read(`amoore-ru/${f}`) === read(`${s}/${f}`));
+const offlineNorm = (x) => x.replace(/#ECE9F5/g, '#F3EEE2').replace(/#A98BF5/g, '#D8BE86').replace(/#120B22/g, '#0A0A0A');   // v6.4.0: у Core свой фирменный фиолетовый — других отличий быть не должно
+for (const f of ['sw.js', 'amoore-pwa.js', 'offline.html']) for (const s of ['amoore-studio', 'amoore-dev']) check(`${f}: ${s} идентичен amoore-ru`, (f === 'offline.html' ? offlineNorm : (x) => x)(read(`${s}/${f}`)) === read(`amoore-ru/${f}`));
+for (const s of Object.keys(SITES)) check(`${s}: заставка amoore-splash.js на месте, подключена первой в <head>, data-brand задан, offline-кэш`, exists(`${s}/amoore-splash.js`) && /<html[^>]*data-brand="(ecosystem|studio|core)"/.test(read(`${s}/index.html`)) && /<meta charset="[^"]+">\s*<script src="amoore-splash\.js"><\/script>/i.test(read(`${s}/index.html`)) && /amoore-splash\.js/.test(read(`${s}/sw.js`)));
+check('заставки: ecosystem / studio / core — три разных анимации, одинаковый код на всех сайтах', ['amoore-studio', 'amoore-dev'].every((s) => read(`${s}/amoore-splash.js`) === read('amoore-ru/amoore-splash.js')) && ['ecosystem', 'studio', 'core'].every((b) => new RegExp('"' + b + '":"<svg').test(read('amoore-ru/amoore-splash.js'))));
+check('brand: логотип-кит v4 лежит в brand/ (png, svg, анимации)', exists('brand/logo-kit-v4/png/studio/icon-1024-appstore-ios.png') && exists('brand/splash/splash-animated-core.svg'));
 check('og:url лендинга = боевой адрес', /property="og:url" content="https:\/\/amoore\.cc\.cd\/"/.test(read('amoore-ru/index.html')));
 console.log(`[pwa] ${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);
