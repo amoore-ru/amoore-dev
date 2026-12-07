@@ -12,7 +12,7 @@
     {
       "title": "дата в формате ДД.ММ.ГГГГ (display_date → 02.11.2026)",
       "ok": true,
-      "detail": "Скоро · 03.12.2026 | Новость · 02.11.2026 | Патч · 29.10.2026"
+      "detail": "Скоро · 05.12.2026 | Новость · 02.11.2026 | Патч · 29.10.2026"
     },
     {
       "title": "тип новости подписан («Новость/Патч/Скоро»)",
@@ -37,12 +37,12 @@
     {
       "title": "зависший supabase-js (config/bot/news) НЕ блокирует новости — REST-канал выдаёт их",
       "ok": true,
-      "detail": "за 2373 мс"
+      "detail": "за 2391 мс"
     },
     {
       "title": "новости появились быстрее 4 с при зависшем клиенте",
       "ok": true,
-      "detail": "2373 мс"
+      "detail": "2391 мс"
     },
     {
       "title": "при отказе обоих каналов показана понятная ошибка",
@@ -100,9 +100,9 @@
       "detail": ""
     },
     {
-      "title": "AMOORE_VERSION = 6.3.2 (core, state, API)",
+      "title": "AMOORE_VERSION = 6.4.0 (core, state, API)",
       "ok": true,
-      "detail": "{\"v\":\"6.3.2\",\"api\":\"6.3.2\",\"st\":\"6.3.2\",\"ftr\":\"v6\"}"
+      "detail": "{\"v\":\"6.4.0\",\"api\":\"6.4.0\",\"st\":\"6.4.0\",\"ftr\":\"v6\"}"
     },
     {
       "title": "в подвале показана «Версия v6» (на главном экране — только мажор, без точек)",
@@ -177,7 +177,7 @@
     {
       "title": "сессия в localStorage на 6 часов (токен + роль)",
       "ok": true,
-      "detail": "{\"admin_id\":\"a1\",\"email\":\"boss@amoore.ru\",\"nickname\":\"Boss\",\"name\":\"Boss\",\"role\":\"super_admin\",\"permissions\":null,\"access_token\":\"TOK\",\"expires_at\":1796519725107}"
+      "detail": "{\"admin_id\":\"a1\",\"email\":\"boss@amoore.ru\",\"nickname\":\"Boss\",\"name\":\"Boss\",\"role\":\"super_admin\",\"permissions\":null,\"access_token\":\"TOK\",\"expires_at\":1796643251242}"
     },
     {
       "title": "меню: «Открыть Админку», «Редактировать», «Выйти»",
@@ -252,7 +252,7 @@
     {
       "title": "заявка записана в таблицу leads (status=new)",
       "ok": true,
-      "detail": "{\"id\":\"id-1dc3e589\",\"created_at\":\"2026-12-05T19:15:30.948Z\",\"name\":\"Тест\",\"contact\":\"@test_user\",\"message\":\"Хочу бота <b>в чат</b>\",\"status\":\"new\"}"
+      "detail": "{\"id\":\"id-0a46078d\",\"created_at\":\"2026-12-07T05:34:15.764Z\",\"name\":\"Тест\",\"contact\":\"@test_user\",\"message\":\"Хочу бота <b>в чат</b>\",\"status\":\"new\"}"
     },
     {
       "title": "пользователь видит подтверждение",
@@ -302,22 +302,22 @@
     {
       "title": "телефон (портрет): бургера и старого нижнего дока нет, без горизонтальной прокрутки",
       "ok": true,
-      "detail": "{\"burger\":false,\"dock\":0,\"overflow\":false,\"barFull\":true,\"rowOk\":true,\"loupe\":true,\"navBottom\":true,\"fixed\":true,\"pb\":100,\"pt\":76,\"barBottom\":64,\"navTop\":772,\"tabs\":\"Главная|Новости|Профиль и настройки\",\"iconOnly\":true}"
+      "detail": "{\"burger\":false,\"dock\":0,\"overflow\":false,\"barFull\":true,\"rowOk\":true,\"loupe\":true,\"navBottom\":true,\"fixed\":true,\"pb\":120,\"pt\":76,\"barBottom\":64,\"navTop\":772,\"tabs\":\"Главная|Новости|Профиль и настройки\",\"iconOnly\":true}"
     },
     {
       "title": "телефон (портрет): сверху одна горизонтальная пилюля на всю ширину (поля 10–16px), в ней лого, чип v6, тема, уведомления в одну линию",
       "ok": true,
-      "detail": "{\"burger\":false,\"dock\":0,\"overflow\":false,\"barFull\":true,\"rowOk\":true,\"loupe\":true,\"navBottom\":true,\"fixed\":true,\"pb\":100,\"pt\":76,\"barBottom\":64,\"navTop\":772,\"tabs\":\"Главная|Новости|Профиль и настройки\",\"iconOnly\":true}"
+      "detail": "{\"burger\":false,\"dock\":0,\"overflow\":false,\"barFull\":true,\"rowOk\":true,\"loupe\":true,\"navBottom\":true,\"fixed\":true,\"pb\":120,\"pt\":76,\"barBottom\":64,\"navTop\":772,\"tabs\":\"Главная|Новости|Профиль и настройки\",\"iconOnly\":true}"
     },
     {
       "title": "телефон (портрет): снизу круглая Лупа слева и рядом справа пилюля из 3 иконок (Главная, Новости, Профиль), обе position: fixed; bottom: 20px",
       "ok": true,
-      "detail": "{\"burger\":false,\"dock\":0,\"overflow\":false,\"barFull\":true,\"rowOk\":true,\"loupe\":true,\"navBottom\":true,\"fixed\":true,\"pb\":100,\"pt\":76,\"barBottom\":64,\"navTop\":772,\"tabs\":\"Главная|Новости|Профиль и настройки\",\"iconOnly\":true}"
+      "detail": "{\"burger\":false,\"dock\":0,\"overflow\":false,\"barFull\":true,\"rowOk\":true,\"loupe\":true,\"navBottom\":true,\"fixed\":true,\"pb\":120,\"pt\":76,\"barBottom\":64,\"navTop\":772,\"tabs\":\"Главная|Новости|Профиль и настройки\",\"iconOnly\":true}"
     },
     {
       "title": "телефон (портрет): центр свободен — padding-bottom 100px, padding-top под верхнюю пилюлю",
       "ok": true,
-      "detail": "{\"burger\":false,\"dock\":0,\"overflow\":false,\"barFull\":true,\"rowOk\":true,\"loupe\":true,\"navBottom\":true,\"fixed\":true,\"pb\":100,\"pt\":76,\"barBottom\":64,\"navTop\":772,\"tabs\":\"Главная|Новости|Профиль и настройки\",\"iconOnly\":true}"
+      "detail": "{\"burger\":false,\"dock\":0,\"overflow\":false,\"barFull\":true,\"rowOk\":true,\"loupe\":true,\"navBottom\":true,\"fixed\":true,\"pb\":120,\"pt\":76,\"barBottom\":64,\"navTop\":772,\"tabs\":\"Главная|Новости|Профиль и настройки\",\"iconOnly\":true}"
     },
     {
       "title": "тап по «Новости» в правой пилюле переключает вкладку и хэш",
@@ -435,7 +435,7 @@
       "detail": ""
     },
     {
-      "title": "кэш: CSS/JS подключены с версией ?v=6.3.2",
+      "title": "кэш: CSS/JS подключены с версией ?v=6.4.0",
       "ok": true,
       "detail": ""
     },
@@ -627,7 +627,7 @@
     {
       "title": "390×844: телефон — нижнего дока нет: padding-bottom ≥ 100px (Лупа не перекрывает кнопки), padding-top ≥ 72px (под правой пилюлей)",
       "ok": true,
-      "detail": "100/76"
+      "detail": "120/76"
     },
     {
       "title": "390×844: нижнего дока нет (элемента #spa-tabbar в разметке нет)",

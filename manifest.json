@@ -1,6 +1,6 @@
 {
-  "name": "a. Core — Mission Control",
-  "short_name": "a. Core",
+  "name": "a. core — Mission Control",
+  "short_name": "a. core",
   "description": "Админ-панель экосистемы amoore",
   "id": "/?source=pwa",
   "start_url": "/?source=pwa",
@@ -11,8 +11,8 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#120B22",
+  "theme_color": "#120B22",
   "lang": "ru",
   "dir": "ltr",
   "categories": [
@@ -22,25 +22,25 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "icons/icon-192.26ac4ba6.png",
+      "src": "icons/icon-192.131ca43e.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.459f0e70.png",
+      "src": "icons/icon-512.ae6d7244.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/maskable-192.9438c11e.png",
+      "src": "icons/maskable-192.eded137f.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icons/maskable-512.800eefde.png",
+      "src": "icons/maskable-512.ded0b4ed.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

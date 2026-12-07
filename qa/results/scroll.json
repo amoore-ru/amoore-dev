@@ -1,0 +1,69 @@
+{
+  "suite": "scroll",
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "rows": [
+    {
+      "title": "landing phone 390×844: после загрузки нет слоя заставки и блокировки скролла",
+      "ok": true,
+      "detail": "{\"h\":4267,\"vh\":844,\"splash\":false,\"lock\":false,\"ox\":\"clip\",\"oy\":\"visible\",\"ob\":\"auto\"}"
+    },
+    {
+      "title": "landing phone 390×844: touch-скролл доходит до самого низа (3928 из 3928)",
+      "ok": true,
+      "detail": "{\"y\":3928,\"max\":3928}"
+    },
+    {
+      "title": "landing phone 360×640: после загрузки нет слоя заставки и блокировки скролла",
+      "ok": true,
+      "detail": "{\"h\":4300,\"vh\":640,\"splash\":false,\"lock\":false,\"ox\":\"clip\",\"oy\":\"visible\",\"ob\":\"auto\"}"
+    },
+    {
+      "title": "landing phone 360×640: touch-скролл доходит до самого низа (4228 из 4228)",
+      "ok": true,
+      "detail": "{\"y\":4228,\"max\":4228}"
+    },
+    {
+      "title": "studio phone 390×844: после загрузки нет слоя заставки и блокировки скролла",
+      "ok": true,
+      "detail": "{\"h\":1161,\"vh\":844,\"splash\":false,\"lock\":false,\"ox\":\"clip\",\"oy\":\"visible\",\"ob\":\"auto\"}"
+    },
+    {
+      "title": "studio phone 390×844: touch-скролл доходит до самого низа (317 из 317)",
+      "ok": true,
+      "detail": "{\"y\":317,\"max\":317}"
+    },
+    {
+      "title": "studio phone 360×640: после загрузки нет слоя заставки и блокировки скролла",
+      "ok": true,
+      "detail": "{\"h\":1149,\"vh\":640,\"splash\":false,\"lock\":false,\"ox\":\"clip\",\"oy\":\"visible\",\"ob\":\"auto\"}"
+    },
+    {
+      "title": "studio phone 360×640: touch-скролл доходит до самого низа (509 из 509)",
+      "ok": true,
+      "detail": "{\"y\":509,\"max\":509}"
+    },
+    {
+      "title": "core phone 390×844: после загрузки нет слоя заставки и блокировки скролла",
+      "ok": true,
+      "detail": "{\"h\":1995,\"vh\":844,\"splash\":false,\"lock\":false,\"ox\":\"clip\",\"oy\":\"visible\",\"ob\":\"auto\"}"
+    },
+    {
+      "title": "core phone 390×844: touch-скролл доходит до самого низа (1151 из 1151)",
+      "ok": true,
+      "detail": "{\"y\":1151,\"max\":1151}"
+    },
+    {
+      "title": "core phone 360×640: после загрузки нет слоя заставки и блокировки скролла",
+      "ok": true,
+      "detail": "{\"h\":2011,\"vh\":640,\"splash\":false,\"lock\":false,\"ox\":\"clip\",\"oy\":\"visible\",\"ob\":\"auto\"}"
+    },
+    {
+      "title": "core phone 360×640: touch-скролл доходит до самого низа (1371 из 1371)",
+      "ok": true,
+      "detail": "{\"y\":1371,\"max\":1371}"
+    }
+  ],
+  "extra": null
+}

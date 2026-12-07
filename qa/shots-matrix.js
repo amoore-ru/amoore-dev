@@ -11,7 +11,7 @@ const auth = (role) => `localStorage.setItem('amoore_dev_auth', JSON.stringify({
   for (const [name, dir, port, init0] of sites) {
     const srv = await H.serve(path.join(ROOT, dir), port);
     for (const theme of ['dark', 'light']) for (const [vn, vp, mob] of vps) {
-      const init = init0 + `localStorage.setItem('theme','${theme}');localStorage.setItem('amoore_dev_seen_version','6.3.2');`;
+      const init = init0 + `localStorage.setItem('theme','${theme}');localStorage.setItem('amoore_dev_seen_version','6.4.0');`;
       const { page } = await H.openPage(b, `http://localhost:${port}/index.html`, S.seed(), { viewport: vp, mobile: mob, init });
       await sleep(1600);
       await page.evaluate(() => document.querySelectorAll('.reveal').forEach(e => e.classList.add('visible'))); await sleep(900);

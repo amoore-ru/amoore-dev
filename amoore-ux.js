@@ -253,7 +253,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
-/* v6.3.2 · Сессии Supabase в PWA (iOS выгружает localStorage → аккаунт «вылетал»).
+/* v6.4.0 · Сессии Supabase в PWA (iOS выгружает localStorage → аккаунт «вылетал»).
    window.amooreSessionStorage — адаптер для supabase-js: localStorage + зеркало в IndexedDB (читаем из зеркала, если localStorage очистили).
    window.amooreKeepSession(sb) — при возврате в приложение (visibilitychange/pageshow/online) принудительно обновляет сессию (не чаще раза в 20 с). */
 (function () {
@@ -300,4 +300,35 @@
     document.addEventListener('visibilitychange', refresh);
     window.addEventListener('pageshow', refresh); window.addEventListener('online', refresh); window.addEventListener('focus', refresh);
   };
+})();
+
+/* v6.4.0: «слайдер» навигации — стеклянная капсула-подложка плавно переезжает под активную вкладку (как в Telegram).
+   Телефон (панель горизонтальная) — сдвиг по X; альбом/планшет/ПК (вертикальная) — по Y. Без вкладки .active капсула скрыта. */
+(function () {
+  var nav, ind, raf = 0;
+  function active() { return nav ? nav.querySelector('.ux-tab.active, .ux-tab[aria-current="page"]') : null; }
+  function place(instant) {
+    var t = active();
+    if (!t || !t.offsetParent) { ind.classList.remove('on'); return; }
+    if (instant) ind.classList.add('noanim');
+    ind.style.width = t.offsetWidth + 'px'; ind.style.height = t.offsetHeight + 'px';
+    ind.style.transform = 'translate3d(' + t.offsetLeft + 'px,' + t.offsetTop + 'px,0)';
+    ind.classList.add('on');
+    if (instant) { void ind.offsetWidth; ind.classList.remove('noanim'); }
+  }
+  function soon(instant) { cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { place(!!instant); }); }
+  function init() {
+    nav = document.getElementById('ux-nav') || document.querySelector('.ux-nav'); if (!nav || nav.querySelector('.ux-nav-ind')) return;
+    if (getComputedStyle(nav).position === 'static') nav.style.position = 'relative';
+    ind = document.createElement('span'); ind.className = 'ux-nav-ind noanim'; ind.setAttribute('aria-hidden', 'true');
+    nav.insertBefore(ind, nav.firstChild); nav.classList.add('has-ind');
+    if (window.MutationObserver) new MutationObserver(function () { soon(false); }).observe(nav, { attributes: true, attributeFilter: ['class', 'aria-current'], subtree: true });
+    window.addEventListener('resize', function () { soon(true); }, { passive: true });
+    window.addEventListener('orientationchange', function () { soon(true); });
+    window.addEventListener('load', function () { soon(true); });
+    window.addEventListener('amoore:splash-done', function () { soon(true); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { soon(true); });
+    soon(true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

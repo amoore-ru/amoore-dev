@@ -307,7 +307,7 @@
     e.stopPropagation(); const open = wrap.hidden; closePanels(open ? 'search' : ''); wrap.hidden = !open; tgl.setAttribute('aria-expanded', String(open));
     if (open) setTimeout(() => { const i = $('global-search'); if (i) i.focus(); }, 30);
   });
-  // v6.3.2: Лупа открывает общую модалку поиска (amoore-cmdk.js); поиск по данным панели — её команда
+  // v6.4.0: Лупа открывает общую модалку поиска (amoore-cmdk.js); поиск по данным панели — её команда
   const openPanelSearch = () => { closePanels('search'); wrap.hidden = false; tgl.setAttribute('aria-expanded', 'true'); setTimeout(() => { const i = $('global-search'); if (i) i.focus(); }, 30); };
   const regCmd = () => window.amooreCmdk && window.amooreCmdk.register({ title: 'Поиск по панели', hint: 'данные', run: openPanelSearch });
   if (window.amooreCmdk) regCmd(); else window.addEventListener('load', regCmd);

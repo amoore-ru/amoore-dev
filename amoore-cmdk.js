@@ -70,7 +70,7 @@
     if ((e.metaKey || e.ctrlKey) && (e.key || '').toLowerCase() === 'k') { e.preventDefault(); ov ? close() : open(); }
     else if (e.key === 'Escape') close();
   });
-  // v6.3.2: круглая Лупа слева внизу (#pill-search на лендинге/в Студии, #search-toggle в amoore Core) открывает эту модалку на всех сайтах
+  // v6.4.0: круглая Лупа слева внизу (#pill-search на лендинге/в Студии, #search-toggle в amoore Core) открывает эту модалку на всех сайтах
   function bindLoupe() {
     Array.prototype.forEach.call(document.querySelectorAll('#pill-search, #search-toggle'), function (b) {
       if (b.__cmdk) return; b.__cmdk = 1;
