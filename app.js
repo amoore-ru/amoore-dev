@@ -13,7 +13,7 @@ const EMAIL_KEY = 'amoore_dev_email';
 const SESSION_TTL_MS = 6 * 60 * 60 * 1000;
 const LANDING_ID = 'landing';
 // Единая версия экосистемы. Должна совпадать с AMOORE_VERSION в amoore-core.js (это проверяет run_qa.sh).
-const AMOORE_VERSION = '6.4.0';          // фоллбэк: живая версия берётся из БД (global_settings.changelog)
+const AMOORE_VERSION = '6.5.0';          // фоллбэк: живая версия берётся из БД (global_settings.changelog)
 let liveVersion = null;
 const curVersion = () => liveVersion || AMOORE_VERSION;
 
@@ -57,7 +57,7 @@ const ACTION_LABELS = {
   admin_add: 'Добавил пользователя', admin_delete: 'Удалил пользователя',
   role_change: 'Сменил роль', perms_change: 'Изменил права', media_upload: 'Загрузил медиа', backup: 'Скачал бэкап',
   admin_edit: 'Изменил профиль', news_edit: 'Изменил новость', digest_publish: 'Опубликовал дайджест', labels_edit: 'Изменил названия ролей', changelog_edit: 'Изменил changelog',
-  lead_done: 'Обработал заявку', lead_delete: 'Удалил заявку', lead_status: 'Сменил статус заявки', lead_tag: 'Поставил тег заявке', lead_export: 'Экспортировал заявки', login: 'Вход', logout: 'Выход', password_change: 'Смена пароля', profile_update: 'Обновил профиль', telegram_linked: 'Привязал Телеграм', ban: 'Забанил', unban: 'Снял бан', set_role: 'Назначил роль', sessions_revoked: 'Завершил сессии', sso_issue: 'SSO-переход', digest_request: 'Запросил дайджест', bot_toggle: 'Переключил бота', broadcast: 'Сделал рассылку'
+  lead_done: 'Обработал заявку', lead_delete: 'Удалил заявку', lead_status: 'Сменил статус заявки', lead_tag: 'Поставил тег заявке', lead_export: 'Экспортировал заявки', login: 'Вход', logout: 'Выход', password_change: 'Смена пароля', profile_update: 'Обновил профиль', telegram_linked: 'Привязал Telegram', ban: 'Забанил', unban: 'Снял бан', set_role: 'Назначил роль', sessions_revoked: 'Завершил сессии', sso_issue: 'SSO-переход', digest_request: 'Запросил дайджест', bot_toggle: 'Переключил бота', broadcast: 'Сделал рассылку'
 };
 const OVERLAY_LABELS = { maintenance: 'Плановые работы', crash: 'Крах', private: 'Приват' };
 const NEWS_TYPES = { news: 'Новость', patch: 'Патч', soon: 'Скоро', digest: 'Дайджест' };
@@ -405,8 +405,8 @@ async function loadOnboarding() {
     try { const { error } = await sb.from(table).select('id', { count: 'exact', head: true }); checks.push({label:`Таблица ${table}`,ok:!error,detail:error?friendlyError(error):'доступна'}); }
     catch (e) { checks.push({label:`Таблица ${table}`,ok:false,detail:friendlyError(e)}); }
   }
-  try { const {data,error}=await withTimeout(sb.from('bot_status').select('is_online').eq('id','main').maybeSingle()); checks.push({label:'Телеграм-бот',ok:!error,detail:error?'нет связи с ботом':(data?.is_online===false?'Офлайн · техобслуживание':'Онлайн')}); }
-  catch(e){checks.push({label:'Телеграм-бот',ok:false,detail:'Офлайн · нет ответа'});}
+  try { const {data,error}=await withTimeout(sb.from('bot_status').select('is_online').eq('id','main').maybeSingle()); checks.push({label:'Telegram-бот',ok:!error,detail:error?'нет связи с ботом':(data?.is_online===false?'Офлайн · техобслуживание':'Онлайн')}); }
+  catch(e){checks.push({label:'Telegram-бот',ok:false,detail:'Офлайн · нет ответа'});}
   const [admins,news] = await Promise.all([
     sb.from('admins').select('id',{count:'exact',head:true}),
     sb.from('news').select('id',{count:'exact',head:true})
@@ -884,7 +884,7 @@ async function reconnectWebhook() {
 async function sendBotTest() {
   if (!isSuper()) return toast('Только основатель', 'error');
   try {
-    const { error } = await sb.functions.invoke('send-telegram', { body: { message: '✅ Тест из amoore Core — бот на связи.' } });
+    const { error } = await sb.functions.invoke('send-telegram', { body: { message: 'Тест из amoore Core — бот на связи.' } });
     if (error) return toast(await fnError(error), 'error');
     toast('Тестовое сообщение отправлено');
   } catch (e) {
@@ -1037,19 +1037,19 @@ function renderDigest(r) {
     </div>
     ${r.empty ? '<div class="loading-state">Тихая неделя: изменений, новостей и заявок не было.</div>' : `
     <div class="digest-grid">
-      ${dgSection('📰', 'Новости', r.news.length, cut(r.news, n => `<li><span class="when">${esc(n.day)}</span> ${esc(n.title)} <em>${esc(NEWS_TYPES[n.type] || n.type)}</em></li>`), 'За неделю новостей не было')}
-      ${dgSection('🎛', 'Изменения тумблеров', r.toggles.length, cut(r.toggles, t => `<li><span class="when">${esc(t.day)} ${esc(t.time)}</span> <b>${esc(t.who)}</b> ${esc(t.label)}${t.site ? ` · <code>${esc(t.site)}</code>` : ''}</li>`), 'Без изменений')}
-      ${r.other.length ? dgSection('🗂', 'Прочие события', r.other.length, cut(r.other, t => `<li><span class="when">${esc(t.day)}</span> <b>${esc(t.who)}</b> ${esc(t.label)}${t.site ? ` · <code>${esc(t.site)}</code>` : ''}</li>`), '') : ''}
-      <section class="digest-section glass"><h3><span>👁</span> Визиты по сайтам</h3><p>${visitsLine}</p></section>
+      ${dgSection('', 'Новости', r.news.length, cut(r.news, n => `<li><span class="when">${esc(n.day)}</span> ${esc(n.title)} <em>${esc(NEWS_TYPES[n.type] || n.type)}</em></li>`), 'За неделю новостей не было')}
+      ${dgSection('', 'Изменения тумблеров', r.toggles.length, cut(r.toggles, t => `<li><span class="when">${esc(t.day)} ${esc(t.time)}</span> <b>${esc(t.who)}</b> ${esc(t.label)}${t.site ? ` · <code>${esc(t.site)}</code>` : ''}</li>`), 'Без изменений')}
+      ${r.other.length ? dgSection('', 'Прочие события', r.other.length, cut(r.other, t => `<li><span class="when">${esc(t.day)}</span> <b>${esc(t.who)}</b> ${esc(t.label)}${t.site ? ` · <code>${esc(t.site)}</code>` : ''}</li>`), '') : ''}
+      <section class="digest-section glass"><h3>Визиты по сайтам</h3><p>${visitsLine}</p></section>
     </div>`}
     <div class="digest-actions">
       <button type="button" class="btn btn-ghost" id="digest-copy">Скопировать текст</button>
       <button type="button" class="btn btn-ghost" id="digest-download">Скачать .txt</button>
-      <button type="button" class="btn btn-primary" id="digest-send" style="width:auto">Отправить боту → админам в Телеграм</button>
+      <button type="button" class="btn btn-primary" id="digest-send" style="width:auto">Отправить боту → админам в Telegram</button>
       ${isSuper() ? '<button type="button" class="btn btn-ghost" id="digest-publish">Опубликовать на сайте как «Дайджест»</button>' : ''}
     </div>
     <p class="widget-meta" id="digest-send-status" role="status" aria-live="polite"></p>
-    <details class="digest-preview"><summary>Как сообщение выглядит в Телеграм</summary><pre>${esc(r.text)}</pre></details>`;
+    <details class="digest-preview"><summary>Как сообщение выглядит в Telegram</summary><pre>${esc(r.text)}</pre></details>`;
 }
 async function generateDigest() {
   if (!me || !VIEW_RULES.digest()) return toast('Недостаточно прав', 'error');
@@ -1109,7 +1109,7 @@ async function sendDigestToBot() {
   digestPoll = setInterval(async () => {
     tries++;
     const { data: row } = id ? await sb.from('digest_queue').select('status,error_text').eq('id', id).maybeSingle() : { data: null };
-    if (row && row.status === 'sent') { clearInterval(digestPoll); st.textContent = '✓ Бот отправил дайджест админам в Телеграм.'; btn.disabled = false; toast('Дайджест отправлен'); }
+    if (row && row.status === 'sent') { clearInterval(digestPoll); st.textContent = '✓ Бот отправил дайджест админам в Telegram.'; btn.disabled = false; toast('Дайджест отправлен'); }
     else if (row && row.status === 'error') { clearInterval(digestPoll); st.textContent = 'Бот не смог отправить: ' + (row.error_text || 'ошибка'); btn.disabled = false; }
     else if (tries >= 24) { clearInterval(digestPoll); st.textContent = 'Бот пока не ответил (запрос в очереди). Проверьте, что бот запущен и в нём есть ключ service role.'; btn.disabled = false; }
   }, 5000);

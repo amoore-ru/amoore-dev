@@ -319,7 +319,7 @@
   let items = [], started = false;
   const seenKey = () => 'amoore_bell_seen_' + (me?.admin_id || 'x');
   const seen = () => Number(localStorage.getItem(seenKey()) || 0);
-  const KIND = { lead: ['✉', 'Новая заявка'], person: ['👤', 'Новый пользователь'], log: ['⚙', 'Действие'] };
+  const KIND = { lead: ['', 'Новая заявка'], person: ['', 'Новый пользователь'], log: ['', 'Действие'] };
   const IMPORTANT = new Set(['ban', 'unban', 'set_role', 'role_change', 'sessions_revoked', 'promo_create', 'promo_delete', 'god_points', 'changelog_edit']);
   function paint() {
     const list = $('bell-list'), unread = items.filter(i => i.t > seen()).length, cnt = $('bell-count');
