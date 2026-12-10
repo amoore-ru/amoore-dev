@@ -1931,3 +1931,64 @@ html body .ux-nav.has-ind > .ux-tab.active, html body .ux-nav.has-ind > .ux-tab[
   html body.pill-shell :is(.ux-nav, .spa-tabbar, .pill-search) { background: color-mix(in srgb, var(--nx-bg, #000) 56%, transparent) !important; }
   html body.pill-shell .ux-bar::before { background: color-mix(in srgb, var(--nx-bg, #000) 56%, transparent); }
 }
+/* v6.5 «CORE»: общий компонент Аккордеон (профиль amoore id, Core, Студия) */
+.aid-acc{margin:0 0 10px;border-radius:16px;border:1px solid rgba(139,144,165,.26);background:rgba(139,144,165,.06);overflow:hidden}
+.aid-acc-h{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:12px 16px;margin:0;border:0;background:transparent;color:inherit;font:700 calc(15px * var(--fs,1)) var(--nx-font-head,system-ui);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.aid-acc-h:focus-visible{outline:2px solid var(--nx-gold,#d4af37);outline-offset:-2px}
+.aid-acc-t{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.aid-acc-n{flex:none;min-width:24px;padding:2px 9px;border-radius:999px;text-align:center;font:700 calc(12px * var(--fs,1)) var(--nx-font-body,system-ui);color:var(--nx-gold,#b08d57);background:rgba(212,175,55,.14);border:1px solid rgba(212,175,55,.32)}
+.aid-acc-chev{flex:none;width:9px;height:9px;margin:0 4px 3px 0;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .3s ease;opacity:.7}
+.aid-acc.open>.aid-acc-h .aid-acc-chev{transform:rotate(225deg);margin-bottom:-3px}
+.aid-acc-p{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .32s ease,visibility 0s linear .32s}
+.aid-acc.open>.aid-acc-p{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .32s ease,visibility 0s}
+.aid-acc-i{min-height:0;overflow:hidden}
+.aid-acc-b{padding:2px 16px 16px}
+.aid-acc-nested{background:transparent;border-radius:12px;margin-bottom:8px}
+.aid-acc-nested>.aid-acc-h{min-height:44px;padding:10px 12px;font-size:calc(14px * var(--fs,1))}
+.aid-acc-nested .aid-acc-b{padding:0 12px 12px}
+.aid-lim .aid-more{margin-top:10px}
+.aid-lim [hidden]{display:none!important}
+.aid-row.aid-cur{border-left:3px solid var(--nx-gold,#d4af37);padding-left:10px;background:rgba(212,175,55,.08);border-radius:0 10px 10px 0}
+@media (prefers-reduced-motion:reduce){.aid-acc-p,.aid-acc-chev{transition:none}}
+/* аватар: пара кнопок одной ширины (в строку от 360px, столбцом на узких) */
+.aid-btnpair{display:flex;gap:10px;margin:8px 0}
+.aid-btnpair>.aid-btn{flex:1 1 0;width:auto;min-width:0;margin:0;padding:10px 12px;font-size:calc(13px * var(--fs,1))}
+@media (max-width:359px){.aid-btnpair{flex-direction:column}}
+/* настройки бота */
+.aid-sl{margin:0 0 18px}.aid-sl-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-weight:700;font-size:calc(14px * var(--fs,1))}.aid-sl-v{font-variant-numeric:tabular-nums;color:var(--nx-gold,#b08d57)}
+.aid-sl input[type=range]{width:100%;margin:6px 0;accent-color:var(--nx-gold,#d4af37)}
+.aid-sl-e{display:flex;justify-content:space-between;gap:8px;font-size:calc(11px * var(--fs,1));opacity:.7}
+.aid-sub{display:flex;gap:6px;margin:4px 0 14px;padding:4px;border-radius:999px;background:rgba(139,144,165,.14)}
+.aid-sub button{flex:1;padding:9px 8px;border:0;border-radius:999px;background:transparent;color:inherit;font:600 calc(13px * var(--fs,1)) var(--nx-font-body,system-ui);cursor:pointer}
+.aid-sub button.on{background:var(--nx-gold,#d4af37);color:#17151d}
+.aid-cnt{text-align:right;font-size:calc(11px * var(--fs,1));opacity:.7;margin:-8px 0 10px}
+.aid-prev{margin:10px 0;padding:12px 14px;border-radius:14px;border:1px dashed rgba(139,144,165,.45);font-size:calc(13px * var(--fs,1));white-space:pre-wrap;overflow-wrap:anywhere}
+.aid-fact{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:9px 0;border-top:1px solid rgba(212,175,55,.12);font-size:calc(13px * var(--fs,1))}.aid-fact span{min-width:0;overflow-wrap:anywhere}
+/* подсказки под формами не уходят под док */
+.aid-card .aid-hint:last-child,.aid-card .aid-err:last-child{margin-bottom:24px}
+/* шапка профиля — всегда на виду */
+.aid-hd{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:12px 14px;border-radius:18px;border:1px solid rgba(212,175,55,.22);background:rgba(212,175,55,.06)}
+.aid-hd .aid-hd-av{width:56px;height:56px;margin:0;flex:none;border-radius:50%;object-fit:cover;border:2px solid rgba(212,175,55,.4);font-size:calc(22px * var(--fs,1))}
+.aid-hd-t{min-width:0}.aid-hd-t h2{margin:0 0 6px;font:700 calc(18px * var(--fs,1)) var(--nx-font-head,system-ui);overflow-wrap:anywhere}
+.aid-hd-s{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:calc(13px * var(--fs,1))}
+.aid-ver{margin:0 0 12px}.aid-ver .nx-cl-items{margin:4px 0 0;padding-left:18px;font-size:calc(13px * var(--fs,1))}
+/* ссылка-приглашение: иконка копирования не перекрывает текст */
+.aid-copyfield input{padding-right:46px!important;text-overflow:ellipsis}
+.aid-linkrow{flex-wrap:wrap}
+.aid-linkrow .aid-copyfield{flex:1 1 100%;min-width:0}.aid-linkrow .aid-pill{flex:1 1 100%}
+/* ползунки тона бота: своя дорожка и круглый бегунок (глобальный стиль полей ввода к ним не применяется) */
+html body .aid-sl input[type=range]{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:100%;height:32px;margin:2px 0;padding:0;border:0;background:transparent;box-shadow:none;cursor:pointer;touch-action:pan-y}
+html body .aid-sl input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(90deg,var(--nx-gold,#d4af37) var(--p,50%),rgba(139,144,165,.30) var(--p,50%))}
+html body .aid-sl input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:rgba(139,144,165,.30)}
+html body .aid-sl input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:var(--nx-gold,#d4af37)}
+html body .aid-sl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;border:3px solid #fff;background:var(--nx-gold,#d4af37);box-shadow:0 2px 8px rgba(0,0,0,.28)}
+html body .aid-sl input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;border:3px solid #fff;background:var(--nx-gold,#d4af37);box-shadow:0 2px 8px rgba(0,0,0,.28)}
+html body .aid-sl input[type=range]:focus-visible{outline:2px solid var(--nx-gold,#d4af37);outline-offset:2px;border-radius:12px}
+html body .aid-sl input[type=range]{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0!important;outline-offset:2px}
+/* v6.5: фирменные знаки вместо текстовых глифов (✧ ◇ ◆ ◎ ☺ ✦). Знак красится цветом текста через mask — работает в обеих темах. */
+.nx-mark{display:inline-block;width:1.25em;height:1.05em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;vertical-align:middle}
+.nx-mark-ai{--m:url(icons/marks/mark-ai.svg)}.nx-mark-studio{--m:url(icons/marks/mark-studio.svg)}.nx-mark-ecosystem{--m:url(icons/marks/mark-ecosystem.svg)}.nx-mark-id{--m:url(icons/marks/mark-id.svg)}.nx-mark-core{--m:url(icons/marks/mark-core.svg)}
+.bento-ico .nx-mark,.eco-card-icon .nx-mark,.settings-ico .nx-mark{width:24px;height:20px}
+/* док: панель не перекрывает содержимое, последний элемент прокрутки виден целиком */
+html body .aid-host,html body .settings-stack{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
+html body .aid-host .aid-btn:last-child,html body .aid-host .aid-err:last-child{margin-bottom:8px}

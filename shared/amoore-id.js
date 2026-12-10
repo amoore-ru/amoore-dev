@@ -25,7 +25,7 @@
   };
 
   // src/shared/id/ui.ts
-  var AVATAR_COLORS = ["#d4af37", "#8b7cf7", "#3ddc84", "#ff7b7b", "#4cc9f0", "#f78fb3", "#ff9f43", "#6c8cff"];
+  var AVATAR_COLORS = ["#d4af37", "#e9d9a6", "#c9a46a", "#b8864b", "#f3ede0", "#8b7cf7", "#b9aef9", "#6b5bd2"];
   function initial(p) {
     var n = String(p && (p.display_name || p.username) || "?").trim();
     return (n.charAt(0) || "?").toUpperCase();
@@ -50,6 +50,7 @@
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
     Object.keys(attrs || {}).forEach(function(k) {
+      if (attrs[k] === null || attrs[k] === void 0 || attrs[k] === false) return;
       if (k === "text") n.textContent = attrs[k];
       else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), attrs[k]);
       else n.setAttribute(k, attrs[k]);
@@ -345,7 +346,7 @@
 
   // src/shared/id/profile-helpers.ts
   var TABS = [["system", "Системные"], ["profile", "Профиль"], ["bot", "Бот"]];
-  var TAB_ALIAS = { business: ["bot", "business"], rewards: ["profile", "rewards"], follows: ["profile", "follows"], security: ["profile", "security"], notify: ["system", "notify"] };
+  var TAB_ALIAS = { business: ["bot", "business"], memory: ["bot", "memory"], devices: ["profile", "devices"], updates: ["profile", "updates"], sites: ["profile", "sites"], telegram: ["profile", "telegram"], rewards: ["profile", "rewards"], follows: ["profile", "follows"], security: ["profile", "security"], notify: ["system", "notify"] };
   function fmtDt(d) {
     return new Date(d).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   }
@@ -356,7 +357,14 @@
     var cb = el("input", { type: "checkbox", role: "switch", class: "aid-sw" });
     cb.checked = !!on;
     cb.addEventListener("change", function() {
-      onchange && onchange(cb.checked);
+      var v = cb.checked;
+      if (!onchange) return;
+      var r = onchange(v);
+      if (r && typeof r.then === "function") r.then(function(ok) {
+        if (ok === false) cb.checked = !v;
+      }, function() {
+        cb.checked = !v;
+      });
     });
     return cb;
   }
@@ -522,6 +530,275 @@
     });
     wrap.appendChild(reset);
     return wrap;
+  }
+
+  // src/shared/id/accordion.ts
+  function accStore(id) {
+    try {
+      var v = sessionStorage.getItem("aid-acc:" + id);
+      return v === "1" ? true : v === "0" ? false : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function accSave(id, open) {
+    try {
+      sessionStorage.setItem("aid-acc:" + id, open ? "1" : "0");
+    } catch (e) {
+    }
+  }
+  function accordion(o) {
+    var saved = accStore(o.id), isOpen = saved === null ? !!o.open : saved;
+    var uid = "aid-acc-" + String(o.id).replace(/[^a-z0-9_-]/gi, "-");
+    var cnt = el("span", { class: "aid-acc-n", "aria-hidden": "true" });
+    var chev = el("span", { class: "aid-acc-chev", "aria-hidden": "true" });
+    var btn = el(
+      "button",
+      { type: "button", class: "aid-acc-h", id: uid + "-h", "aria-expanded": String(isOpen), "aria-controls": uid + "-p" },
+      [el("span", { class: "aid-acc-t", text: o.title }), cnt, chev]
+    );
+    var body = el("div", { class: "aid-acc-b" });
+    var inner = el("div", { class: "aid-acc-i" }, [body]);
+    var panel = el("div", { class: "aid-acc-p", id: uid + "-p", role: "region", "aria-labelledby": uid + "-h" }, [inner]);
+    var root = el("section", { class: "aid-acc" + (o.nested ? " aid-acc-nested" : "") + (isOpen ? " open" : ""), "data-acc": o.id }, [btn, panel]);
+    function apply(open) {
+      root.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", String(open));
+      if (open) panel.removeAttribute("inert");
+      else panel.setAttribute("inert", "");
+    }
+    function setCount(n) {
+      var has = n !== null && n !== void 0 && n !== "";
+      cnt.textContent = has ? String(n) : "";
+      cnt.style.display = has ? "" : "none";
+    }
+    setCount(o.count === void 0 ? null : o.count);
+    apply(isOpen);
+    btn.addEventListener("click", function() {
+      var open = !root.classList.contains("open");
+      apply(open);
+      accSave(o.id, open);
+    });
+    return { root, body, header: btn, setCount, open: function() {
+      apply(true);
+      accSave(o.id, true);
+    }, close: function() {
+      apply(false);
+      accSave(o.id, false);
+    }, isOpen: function() {
+      return root.classList.contains("open");
+    } };
+  }
+  function limitedList(rows, limit, moreText) {
+    var wrap = el("div", { class: "aid-lim" });
+    rows.forEach(function(r, i) {
+      if (i >= limit) r.hidden = true;
+      wrap.appendChild(r);
+    });
+    if (rows.length > limit) {
+      var more = el("button", { type: "button", class: "aid-btn aid-ghost aid-sm aid-more", text: (moreText || "Показать все") + " (" + rows.length + ")" });
+      more.addEventListener("click", function() {
+        rows.forEach(function(r) {
+          r.hidden = false;
+        });
+        more.remove();
+      });
+      wrap.appendChild(more);
+    }
+    return wrap;
+  }
+
+  // src/shared/id/profile-bot.ts
+  var SLIDERS = [
+    { key: "formality", title: "Официальность", lo: "дружеский", hi: "строго деловой" },
+    { key: "responsiveness", title: "Отзывчивость", lo: "кратко", hi: "развёрнуто" },
+    { key: "sincerity", title: "Искренность", lo: "факты", hi: "эмпатия" },
+    { key: "artistry", title: "Художественность", lo: "простой текст", hi: "метафоры" }
+  ];
+  var MODES = [["private", "Личные сообщения"], ["business", "Telegram Business"]];
+  var INSTR_MAX = 1e3;
+  var HTTPS_RE = /^https:\/\/[^\s]{3,300}$/i;
+  function defaults() {
+    return { formality: 50, responsiveness: 50, sincerity: 50, artistry: 50, company_name: "", website_url: "", working_hours: "", custom_instructions: "" };
+  }
+  function snap5(n) {
+    n = Math.round(Number(n) / 5) * 5;
+    return n < 0 ? 0 : n > 100 ? 100 : isNaN(n) ? 50 : n;
+  }
+  function isForbidden(e) {
+    return !!e && /42501|permission|forbidden|row-level/i.test(String((e.code || "") + " " + (e.message || "")));
+  }
+  async function tabBotSettings(p, box) {
+    var msg = el("div", { class: "aid-err", role: "status" });
+    box.appendChild(el("p", { class: "aid-hint", text: "Тон бота в личных сообщениях и в Telegram Business настраивается отдельно. Те же настройки доступны в Telegram по команде /settings." }));
+    if (!p.telegram_id) box.appendChild(el("p", { class: "aid-hint", text: "Привяжите Telegram в разделе «Telegram» — без этого бот не узнает ваши настройки." }));
+    var state = el("p", { class: "aid-hint", text: "Загружаю настройки…" });
+    box.appendChild(state);
+    var rows = {};
+    var r = await S.sb.from("bot_settings").select("mode,formality,responsiveness,sincerity,artistry,company_name,website_url,working_hours,custom_instructions").eq("user_id", p.id);
+    state.remove();
+    if (r.error) {
+      box.appendChild(el("div", { class: "aid-err", text: isForbidden(r.error) ? "Недостаточно прав для настроек бота." : "Не удалось загрузить настройки: " + err(r.error) }));
+      return;
+    }
+    (r.data || []).forEach(function(x) {
+      rows[x.mode] = x;
+    });
+    var cur = "private", form = el("div"), sub = el("div", { class: "aid-sub", role: "tablist" });
+    MODES.forEach(function(m) {
+      sub.appendChild(el("button", { type: "button", role: "tab", "data-mode": m[0], text: m[1], onclick: function() {
+        paint(m[0]);
+      } }));
+    });
+    box.appendChild(sub);
+    box.appendChild(form);
+    function paint(mode) {
+      cur = mode;
+      form.textContent = "";
+      Array.prototype.forEach.call(sub.children, function(b) {
+        var on = b.getAttribute("data-mode") === mode;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      var d = Object.assign(defaults(), rows[mode] || {}), vals = {}, ctl = {};
+      SLIDERS.forEach(function(s) {
+        var out = el("span", { class: "aid-sl-v", text: d[s.key] + "%" });
+        var inp = el("input", { type: "range", min: "0", max: "100", step: "5", value: String(d[s.key]), id: "bot-" + mode + "-" + s.key, "aria-label": s.title });
+        var fill = function() {
+          out.textContent = inp.value + "%";
+          inp.style.setProperty("--p", inp.value + "%");
+        };
+        inp.addEventListener("input", fill);
+        fill();
+        ctl[s.key] = inp;
+        form.appendChild(el("div", { class: "aid-sl" }, [el("div", { class: "aid-sl-h" }, [el("label", { for: inp.id, text: s.title }), out]), inp, el("div", { class: "aid-sl-e" }, [el("span", { text: s.lo }), el("span", { text: s.hi })])]));
+      });
+      var company, site, hours, instr, cnt;
+      if (mode === "business") {
+        company = el("input", { type: "text", maxlength: "120", placeholder: "Название компании", id: "bot-company" });
+        company.value = d.company_name;
+        site = el("input", { type: "text", inputmode: "url", maxlength: "300", placeholder: "https://…", autocapitalize: "none", id: "bot-site" });
+        site.value = d.website_url;
+        hours = el("input", { type: "text", maxlength: "200", placeholder: "Пн–Пт 10:00–19:00 (МСК)", id: "bot-hours" });
+        hours.value = d.working_hours;
+        instr = el("textarea", { rows: "5", maxlength: String(INSTR_MAX), placeholder: "Услуги, цены, условия, что отвечать на частые вопросы, чего не обещать", id: "bot-instr" });
+        instr.value = d.custom_instructions;
+        cnt = el("div", { class: "aid-cnt", id: "bot-cnt" });
+        var upd = function() {
+          cnt.textContent = instr.value.length + " / " + INSTR_MAX;
+        };
+        instr.addEventListener("input", upd);
+        upd();
+        [["Название компании", company], ["Сайт (только https://)", site], ["Часы работы", hours], ["Инструкция для бота", instr]].forEach(function(f) {
+          form.appendChild(el("label", { class: "aid-f" }, [el("span", { text: f[0] }), f[1]]));
+        });
+        form.appendChild(cnt);
+      }
+      function collect() {
+        var o = { user_id: p.id, mode };
+        SLIDERS.forEach(function(s) {
+          o[s.key] = snap5(ctl[s.key].value);
+        });
+        if (mode === "business") {
+          o.company_name = company.value.trim().slice(0, 120);
+          o.website_url = site.value.trim();
+          o.working_hours = hours.value.trim().slice(0, 200);
+          o.custom_instructions = instr.value.trim().slice(0, INSTR_MAX);
+        } else {
+          o.company_name = "";
+          o.website_url = "";
+          o.working_hours = "";
+          o.custom_instructions = "";
+        }
+        return o;
+      }
+      async function save(o, okText) {
+        if (o.website_url && !HTTPS_RE.test(o.website_url)) return say(msg, "Сайт должен начинаться с https://");
+        say(msg, "Сохраняю…");
+        var x = await S.sb.from("bot_settings").upsert(o, { onConflict: "user_id,mode" });
+        if (x.error) return say(msg, isForbidden(x.error) ? "Недостаточно прав для сохранения." : err(x.error));
+        rows[mode] = o;
+        say(msg, okText, true);
+      }
+      var prev = el("div", { class: "aid-prev", id: "bot-prev", hidden: "" });
+      form.appendChild(el("div", { class: "aid-btnpair" }, [
+        el("button", { class: "aid-btn", type: "button", id: "bot-save", text: "Сохранить", onclick: function() {
+          save(collect(), "Сохранено");
+        } }),
+        el("button", { class: "aid-btn aid-ghost", type: "button", id: "bot-reset", text: "Сбросить по умолчанию", onclick: function() {
+          var o = Object.assign({ user_id: p.id, mode }, defaults());
+          save(o, "Настройки сброшены").then(function() {
+            paint(mode);
+          });
+        } })
+      ]));
+      var pb = el("button", { class: "aid-btn aid-ghost", type: "button", id: "bot-preview", text: "Показать пример ответа" });
+      pb.addEventListener("click", async function() {
+        pb.disabled = true;
+        prev.hidden = false;
+        prev.textContent = "Генерирую пример…";
+        try {
+          var fn = await S.sb.functions.invoke("bot-preview", { body: collect() });
+          if (fn.error) throw fn.error;
+          prev.textContent = fn.data && fn.data.text || "Пример недоступен.";
+        } catch (e) {
+          prev.textContent = "Не удалось получить пример: " + err(e);
+        }
+        pb.disabled = false;
+      });
+      form.appendChild(pb);
+      form.appendChild(prev);
+    }
+    box.appendChild(msg);
+    paint("private");
+  }
+  async function tabMemory(p, box, setCount) {
+    var msg = el("div", { class: "aid-err", role: "status" }), list = el("div");
+    box.appendChild(el("p", { class: "aid-hint", text: "Важные факты, которые бот запомнил о вас из диалогов. Вы можете удалить любой факт или отключить запоминание." }));
+    var pr = await S.sb.from("bot_prefs").select("memory_enabled").eq("user_id", p.id).maybeSingle();
+    var on = toggle(pr.data ? pr.data.memory_enabled : true, function(v) {
+      return S.sb.from("bot_prefs").upsert({ user_id: p.id, memory_enabled: v }, { onConflict: "user_id" }).then(function(x) {
+        say(msg, x.error ? err(x.error) : v ? "Запоминание включено" : "Запоминание отключено", !x.error);
+        return !x.error;
+      });
+    });
+    box.appendChild(el("label", { class: "aid-f aid-inl" }, [on, el("span", { text: "Запоминать факты обо мне" })]));
+    box.appendChild(list);
+    box.appendChild(msg);
+    async function paint() {
+      list.textContent = "";
+      var r = await S.sb.from("user_memory").select("id,fact,created_at").eq("user_id", p.id).order("created_at", { ascending: false });
+      if (r.error) {
+        list.appendChild(el("div", { class: "aid-err", text: err(r.error) }));
+        return;
+      }
+      var data = r.data || [];
+      setCount && setCount(data.length);
+      if (!data.length) {
+        list.appendChild(el("p", { class: "aid-hint", text: "Пока ничего не запомнено." }));
+        return;
+      }
+      var rows = data.map(function(f) {
+        return el("div", { class: "aid-fact" }, [el("span", { text: f.fact }), el("button", { class: "aid-x", type: "button", "aria-label": "Удалить факт", text: "×", onclick: function() {
+          S.sb.from("user_memory").delete().eq("id", f.id).then(function(x) {
+            if (x.error) say(msg, err(x.error));
+            else paint();
+          });
+        } })]);
+      });
+      list.appendChild(limitedList(rows, 5, "Показать все"));
+      list.appendChild(el("button", { class: "aid-btn aid-ghost", type: "button", id: "mem-clear", text: "Удалить всё", onclick: function() {
+        if (!window.confirm("Удалить все факты, которые бот помнит о вас?")) return;
+        S.sb.from("user_memory").delete().eq("user_id", p.id).then(function(x) {
+          if (x.error) say(msg, err(x.error));
+          else {
+            say(msg, "Память очищена", true);
+            paint();
+          }
+        });
+      } }));
+    }
+    await paint();
   }
 
   // src/shared/id/devices.ts
@@ -732,12 +1009,26 @@
     function paintAv() {
       avWrap.textContent = "";
       avWrap.appendChild(avatarEl({ username: p.username, display_name: nick.value || p.display_name, avatar_url: p.avatar_url, avatar_color: color }));
+      if (avRm) avRm.disabled = !p.avatar_url;
     }
     var nick = el("input", { type: "text", maxlength: "40", placeholder: "Как вас называть", autocomplete: "nickname", id: "aid-nick" });
     nick.value = p.display_name || "";
     var bio = el("textarea", { maxlength: "300", rows: "3", placeholder: "Коротко о себе (до 300 символов)" });
     bio.value = p.bio || "";
-    var pub = toggle(p.is_public, null);
+    var save1 = function(col) {
+      return function(v) {
+        return S.sb.from("profiles").update({ [col]: v }).eq("id", p.id).then(function(r) {
+          if (r.error) {
+            say(msg, err(r.error));
+            return false;
+          }
+          p[col] = v;
+          say(msg, "Сохранено", true);
+          return true;
+        });
+      };
+    };
+    var pub = toggle(p.is_public, save1("is_public"));
     var file = el("input", { type: "file", accept: "image/*", hidden: "" });
     var pal = el("div", { class: "aid-pal", role: "radiogroup", "aria-label": "Цвет аватарки" });
     AVATAR_COLORS.forEach(function(c) {
@@ -770,9 +1061,11 @@
     });
     paintAv();
     var banWrap = el("div", { class: "aid-banwrap" }), banFile = el("input", { type: "file", accept: "image/*", hidden: "" });
+    var banRm = null, avRm = null;
     function paintBan() {
       banWrap.textContent = "";
       banWrap.appendChild(bannerEl(p.banner_url));
+      if (banRm) banRm.disabled = !p.banner_url;
     }
     banFile.addEventListener("change", function() {
       var f = banFile.files && banFile.files[0];
@@ -793,35 +1086,37 @@
     });
     paintBan();
     box.appendChild(banWrap);
-    box.appendChild(el("div", { class: "aid-btnrow" }, [
-      el("button", { class: "aid-btn aid-ghost aid-sm", type: "button", text: "Загрузить обложку", onclick: function() {
+    box.appendChild(el("div", { class: "aid-btnpair" }, [
+      el("button", { class: "aid-btn aid-ghost", type: "button", text: "Загрузить обложку", onclick: function() {
         banFile.click();
       } }),
-      p.banner_url ? el("button", { class: "aid-btn aid-ghost aid-sm", type: "button", text: "Убрать", onclick: function() {
+      banRm = el("button", { class: "aid-btn aid-ghost", type: "button", text: "Убрать обложку", disabled: p.banner_url ? null : "disabled", onclick: function() {
         S.sb.from("profiles").update({ banner_url: null }).eq("id", p.id).then(function(r) {
           if (r.error) return say(msg, err(r.error));
           p.banner_url = null;
           paintBan();
+          say(msg, "Обложка убрана", true);
         });
-      } }) : null
-    ].filter(Boolean)));
+      } })
+    ]));
     box.appendChild(banFile);
     box.appendChild(avWrap);
-    box.appendChild(el("div", { class: "aid-center", style: "margin:0 0 12px" }, [el("h2", { text: p.display_name || "@" + (p.username || "—"), style: "margin:0 0 6px" }), el("span", { class: "aid-role", id: "aid-role", text: roleRu(p.role) })]));
-    box.appendChild(el("button", { class: "aid-btn aid-ghost aid-sm", type: "button", text: "Загрузить фото", onclick: function() {
-      file.click();
-    } }));
+    box.appendChild(el("div", { class: "aid-btnpair" }, [
+      el("button", { class: "aid-btn aid-ghost", type: "button", text: "Загрузить фото", onclick: function() {
+        file.click();
+      } }),
+      avRm = el("button", { class: "aid-btn aid-ghost", type: "button", text: "Убрать фото", disabled: p.avatar_url ? null : "disabled", onclick: function() {
+        S.sb.from("profiles").update({ avatar_url: "", avatar_color: color }).eq("id", p.id).then(function(r) {
+          if (r.error) return say(msg, err(r.error));
+          p.avatar_url = "";
+          paintAv();
+          say(msg, "Фото убрано", true);
+          getProfile(true).then(announce);
+        });
+      } })
+    ]));
     box.appendChild(file);
-    if (p.avatar_url) box.appendChild(el("button", { class: "aid-btn aid-ghost", type: "button", text: "Убрать фото (будет цвет)", onclick: function() {
-      S.sb.from("profiles").update({ avatar_url: "", avatar_color: color }).eq("id", p.id).then(function(r) {
-        if (r.error) return say(msg, err(r.error));
-        p.avatar_url = "";
-        paintAv();
-        getProfile(true).then(announce);
-        reload && reload();
-      });
-    } }));
-    box.appendChild(el("p", { class: "aid-hint", text: "Цвет аватарки (если нет фото):", style: "margin-top:14px" }));
+    box.appendChild(el("p", { class: "aid-hint", text: "Цвет аватарки (если нет фото)", style: "margin-top:14px" }));
     box.appendChild(pal);
     var uname = el("input", { type: "text", maxlength: "24", placeholder: "username", autocapitalize: "none", spellcheck: "false", id: "aid-username" });
     uname.value = p.username || "";
@@ -829,11 +1124,11 @@
     box.appendChild(field("Имя пользователя (username)", uname));
     box.appendChild(el("p", { class: "aid-hint", text: "Только a–z, 0–9 и _, уникальное. Ссылка на профиль: /u/username" }));
     box.appendChild(field("О себе", bio));
-    var showTg = toggle(p.show_telegram, null), showPts = toggle(p.show_points, null);
+    var showTg = toggle(p.show_telegram, save1("show_telegram")), showPts = toggle(p.show_points, save1("show_points"));
     box.appendChild(el("label", { class: "aid-f aid-inl" }, [pub, el("span", { text: "Публичная страница профиля" })]));
     box.appendChild(el("label", { class: "aid-f aid-inl" }, [showTg, el("span", { text: "Показывать Telegram" })]));
     box.appendChild(el("label", { class: "aid-f aid-inl" }, [showPts, el("span", { text: "Показывать баллы" })]));
-    if (!p.telegram_id) box.appendChild(el("p", { class: "aid-hint", text: "Кнопка «Написать в Telegram» появится, когда бот будет привязан (/link)." }));
+    if (!p.telegram_id) box.appendChild(el("p", { class: "aid-hint", text: "Кнопка «Написать в Telegram» появится, когда бот будет привязан (команда /settings в боте)." }));
     box.appendChild(el("p", { class: "aid-hint" }, [el("a", { href: publicUrl(p), text: publicUrl(p) })]));
     box.appendChild(el("button", { class: "aid-btn", type: "button", id: "aid-save", text: "Сохранить", onclick: function() {
       var dn = nick.value.trim().slice(0, 40), un = uname.value.trim().toLowerCase();
@@ -846,7 +1141,10 @@
         return getProfile(true).then(announce);
       });
     } }));
-    box.appendChild(el("h2", { text: "Мои сайты", style: "font-size:calc(16px * var(--fs, 1));margin-top:18px" }));
+    box.appendChild(msg);
+  }
+  async function tabSites(p, box) {
+    var msg = el("div", { class: "aid-err", role: "status" });
     box.appendChild(el("p", { text: "Публичные сайты показываются на вашей странице профиля. Только https://", class: "aid-hint" }));
     var list = el("div");
     async function paintSites() {
@@ -855,8 +1153,12 @@
       if (r.error) return say(msg, err(r.error));
       (r.data || []).forEach(function(s2) {
         var vis = toggle(s2.is_public, function(v) {
-          S.sb.from("user_sites").update({ is_public: v }).eq("id", s2.id).then(function(x) {
-            if (x.error) say(msg, err(x.error));
+          return S.sb.from("user_sites").update({ is_public: v }).eq("id", s2.id).then(function(x) {
+            if (x.error) {
+              say(msg, err(x.error));
+              return false;
+            }
+            return true;
           });
         });
         list.appendChild(el("div", { class: "aid-row" }, [
@@ -882,23 +1184,22 @@
       });
     } }));
     paintSites();
-    box.appendChild(el("h2", { text: "Телеграм", style: "font-size:calc(16px * var(--fs, 1));margin-top:18px" }));
-    var code = el("input", { type: "text", inputmode: "numeric", maxlength: "6", placeholder: "6-значный код из бота (/link)", autocomplete: "one-time-code" });
-    if (p.telegram_id) box.appendChild(el("p", { text: "Телеграм привязан ✓ (ID " + p.telegram_id + ")" }));
+    box.appendChild(msg);
+  }
+  async function tabTelegram(p, box, reload) {
+    var msg = el("div", { class: "aid-err", role: "status" });
+    var code = el("input", { type: "text", inputmode: "numeric", maxlength: "6", placeholder: "6-значный код из бота (/settings)", autocomplete: "one-time-code" });
+    if (p.telegram_id) box.appendChild(el("p", { text: "Telegram привязан ✓ (ID " + p.telegram_id + ")" }));
     else {
-      box.appendChild(el("p", { class: "aid-hint", text: "Откройте бота, отправьте ему /link в личных сообщениях и введите полученный код." }));
+      box.appendChild(el("p", { class: "aid-hint", text: "Откройте бота, отправьте ему /settings в личных сообщениях и введите полученный код." }));
       box.appendChild(code);
-      box.appendChild(el("button", { class: "aid-btn", type: "button", text: "Привязать Телеграм", onclick: function() {
+      box.appendChild(el("button", { class: "aid-btn", type: "button", text: "Привязать Telegram", onclick: function() {
         linkTelegram(code.value).then(reload).catch(function(e) {
           say(msg, err(e));
         });
       } }));
     }
     box.appendChild(msg);
-  }
-  async function tabBusiness(p, box) {
-    box.appendChild(el("h2", { text: "AI Бизнес-ассистент", style: "font-size:calc(18px * var(--fs, 1))" }));
-    box.appendChild(el("div", { class: "aid-soon" }, [el("b", { text: "В разработке" }), el("p", { text: "Ассистент для ваших клиентов в Telegram скоро появится. Мы сообщим, когда он будет готов." })]));
   }
   function promoToast(text) {
     var t = el("div", { class: "aid-toast", role: "status", text });
@@ -959,9 +1260,8 @@
       inp.focus();
     }, 50);
   }
-  async function tabRewards(p, box) {
+  async function tabRewards(p, box, setCount) {
     var msg = el("div", { class: "aid-err", role: "status" });
-    box.appendChild(el("h2", { text: "Баллы", style: "font-size:calc(18px * var(--fs, 1))" }));
     box.appendChild(el("div", { class: "aid-big", id: "rw-balance", text: String(p.rewards_balance || 0) + " баллов" }));
     box.appendChild(el("p", { text: "Приглашайте друзей: +10 баллов за каждого, кто зарегистрируется по вашей ссылке." }));
     var link = shareUrl(p), inp = el("input", { type: "text", readonly: "", value: link, id: "rw-link", title: link });
@@ -976,46 +1276,65 @@
           p.rewards_balance = bal != null ? bal : (p.rewards_balance || 0) + n;
           var b = document.getElementById("rw-balance");
           if (b) b.textContent = p.rewards_balance + " баллов";
-          paintHistory();
+          paintHistory(true);
         });
       } })
     ]));
     box.appendChild(msg);
     var h = el("div", { class: "aid-hist" });
-    box.appendChild(el("h2", { text: "История", style: "font-size:calc(16px * var(--fs, 1));margin-top:12px;margin-bottom:4px" }));
+    box.appendChild(el("p", { class: "aid-hint", text: "История начислений", style: "margin-top:12px" }));
     box.appendChild(h);
-    var RS = { referral: "приглашение", promocode: "промокод" };
-    async function paintHistory() {
-      h.textContent = "";
-      var r = await S.sb.from("rewards_log").select("delta,reason,created_at").order("created_at", { ascending: false }).limit(20);
-      if (r.error || !r.data || !r.data.length) h.appendChild(el("p", { class: "aid-hint", text: "Пока пусто." }));
-      else r.data.forEach(function(x) {
-        h.appendChild(el("div", { class: "aid-row" }, [el("div", { text: (x.delta > 0 ? "+" : "") + x.delta + " · " + (RS[x.reason] || x.reason) }), el("small", { text: fmtDt(x.created_at) })]));
-      });
+    var RS = { referral: "приглашение", promocode: "промокод" }, PAGE = 5, shown = 0, total = 0, more = null;
+    function rowOf(x) {
+      return el("div", { class: "aid-row" }, [el("div", { text: (x.delta > 0 ? "+" : "") + x.delta + " · " + (RS[x.reason] || x.reason) }), el("small", { text: fmtDt(x.created_at) })]);
     }
-    await paintHistory();
+    async function paintHistory(reset) {
+      if (reset) {
+        h.textContent = "";
+        shown = 0;
+        more = null;
+      }
+      var r = await S.sb.from("rewards_log").select("delta,reason,created_at", { count: "exact" }).order("created_at", { ascending: false }).range(shown, shown + PAGE - 1);
+      if (r.error) {
+        h.appendChild(el("p", { class: "aid-hint", text: "Не удалось загрузить историю." }));
+        return;
+      }
+      total = typeof r.count === "number" ? r.count : shown + (r.data || []).length;
+      setCount && setCount(total);
+      if (!shown && !(r.data || []).length) {
+        h.appendChild(el("p", { class: "aid-hint", text: "Пока пусто." }));
+        return;
+      }
+      if (more) more.remove();
+      (r.data || []).forEach(function(x) {
+        h.appendChild(rowOf(x));
+      });
+      shown += (r.data || []).length;
+      if (shown < total) {
+        more = el("button", { class: "aid-btn aid-ghost aid-sm aid-more", type: "button", text: "Показать ещё (" + (total - shown) + ")", onclick: function() {
+          paintHistory();
+        } });
+        h.appendChild(more);
+      }
+    }
+    await paintHistory(true);
   }
-  async function tabFollows(p, box) {
-    box.appendChild(el("h2", { text: "Люди", style: "font-size:calc(18px * var(--fs, 1))" }));
+  async function tabFollows(p, box, setCount) {
     box.appendChild(peopleSearch());
-    box.appendChild(el("h2", { text: "Мои подписки", style: "font-size:calc(16px * var(--fs, 1));margin-top:16px" }));
+    box.appendChild(el("p", { class: "aid-hint", text: "Мои подписки", style: "margin-top:14px" }));
     var h = el("div");
     box.appendChild(h);
     var r = await S.sb.rpc("my_following");
     if (r.error || !r.data || !r.data.length) h.appendChild(el("p", { class: "aid-hint", text: "Вы пока ни на кого не подписаны." }));
-    else r.data.forEach(function(x) {
-      h.appendChild(personRow(x));
-    });
-  }
-  async function tabSecurity(p, box) {
-    var cur = await sessionId(), list = el("div"), msg = el("div", { class: "aid-err", role: "status" });
-    async function paint() {
-      list.textContent = "";
-      (await listSessions()).forEach(function(s2) {
-        list.appendChild(el("div", { class: "aid-row" }, [el("div", {}, [el("div", { text: ua(s2.user_agent) + (s2.id === cur ? " (это устройство)" : "") }), el("small", { text: s2.ip || "IP скрыт" })]), el("small", { text: fmtDt(s2.last_seen_at) })]));
+    else {
+      setCount && setCount(r.data.length);
+      r.data.forEach(function(x) {
+        h.appendChild(personRow(x));
       });
     }
-    box.appendChild(el("h2", { text: "Безопасность", style: "font-size:calc(18px * var(--fs, 1))" }));
+  }
+  async function tabSecurity(p, box) {
+    var msg = el("div", { class: "aid-err", role: "status" });
     var newEmail = el("input", { type: "text", inputmode: "email", placeholder: "Новый email", autocapitalize: "none", autocomplete: "email", id: "aid-newemail" });
     var emailCode = el("input", { type: "text", inputmode: "numeric", maxlength: "6", placeholder: "Код с новой почты", autocomplete: "one-time-code", hidden: "", id: "aid-emailcode" });
     var emailBtn = el("button", { class: "aid-btn aid-ghost", type: "button", text: "Выслать код на новую почту" }), pendingEmail = "";
@@ -1063,15 +1382,30 @@
       });
       say(msg, "Пароль изменён", true);
     });
-    box.appendChild(el("h2", { text: "Смена email", style: "font-size:calc(16px * var(--fs, 1))" }));
+    box.appendChild(el("h2", { text: "Смена email", style: "font-size:calc(15px * var(--fs, 1));margin:4px 0 8px" }));
     box.appendChild(newEmail);
     box.appendChild(emailCode);
     box.appendChild(emailBtn);
-    box.appendChild(el("h2", { text: "Смена пароля", style: "font-size:calc(16px * var(--fs, 1));margin-top:14px" }));
+    box.appendChild(el("h2", { text: "Смена пароля", style: "font-size:calc(15px * var(--fs, 1));margin:16px 0 8px" }));
     box.appendChild(pw1);
     box.appendChild(pw2);
     box.appendChild(pwBtn);
-    box.appendChild(el("h2", { text: "Устройства", style: "font-size:calc(16px * var(--fs, 1))" }));
+    box.appendChild(msg);
+  }
+  async function tabDevices(p, box, setCount) {
+    var cur = await sessionId(), msg = el("div", { class: "aid-err", role: "status" }), list = el("div");
+    async function paint() {
+      list.textContent = "";
+      var all = await listSessions();
+      setCount && setCount(all.length);
+      var sorted = all.slice().sort(function(a, b) {
+        return (a.id === cur ? -1 : 0) - (b.id === cur ? -1 : 0);
+      });
+      var rows = sorted.map(function(s2) {
+        return el("div", { class: "aid-row" + (s2.id === cur ? " aid-cur" : "") }, [el("div", {}, [el("div", { text: ua(s2.user_agent) + (s2.id === cur ? " (это устройство)" : "") }), el("small", { text: s2.ip || "IP скрыт" })]), el("small", { text: fmtDt(s2.last_seen_at) })]);
+      });
+      list.appendChild(limitedList(rows, 5, "Показать все"));
+    }
     box.appendChild(list);
     box.appendChild(el("button", { class: "aid-btn aid-ghost", type: "button", id: "revoke-others", text: "Завершить все другие сессии", onclick: function() {
       revokeOthers().then(function(n) {
@@ -1099,7 +1433,6 @@
   }
   async function tabNotify(p, box) {
     var msg = el("div", { class: "aid-err", role: "status" }), P = window.amoorePush;
-    box.appendChild(el("h2", { text: "Push-уведомления", style: "font-size:calc(18px * var(--fs, 1))" }));
     box.appendChild(el("p", { text: "Получайте уведомление, когда в amoore выходит новость. Для iPhone сначала добавьте сайт на экран «Домой»." }));
     var btn = el("button", { class: "aid-btn", type: "button", id: "push-enable", text: "Разрешить уведомления" });
     if (P && P.configured && !P.configured()) {
@@ -1132,42 +1465,133 @@
   }
 
   // src/shared/id/profile-blocks.ts
-  async function section(box, id, title, build) {
-    var s = el("section", { class: "aid-sec", "data-sec": id });
-    if (title) s.appendChild(el("h2", { class: "aid-sec-h", text: title }));
-    box.appendChild(s);
+  async function acc(box, id, title, build, open) {
+    var a = accordion({ id: "profile-" + id, title, open: !!open });
+    a.root.setAttribute("data-sec", id);
+    box.appendChild(a.root);
     try {
-      await build(s);
+      await build(a.body, a.setCount);
     } catch (e) {
-      s.appendChild(el("div", { class: "aid-err", text: e && e.message || String(e) }));
+      a.body.appendChild(el("div", { class: "aid-err", text: e && e.message || String(e) }));
     }
+    return a;
+  }
+  function profileHeader(p) {
+    var pts = el("b", { class: "aid-hd-pts", text: String(p.rewards_balance || 0) + " баллов" });
+    var h = el("header", { class: "aid-hd" }, [avatarEl(p, "aid-hd-av"), el("div", { class: "aid-hd-t" }, [el("h2", { text: p.display_name || "@" + (p.username || "—") }), el("div", { class: "aid-hd-s" }, [el("span", { class: "aid-role", id: "aid-role", text: roleRu(p.role) }), pts])])]);
+    return h;
   }
   async function blockSystem(p, box, reload) {
-    await section(box, "look", "Внешний вид", async function(s) {
-      s.appendChild(appearanceControls());
-    });
+    await acc(box, "look", "Внешний вид", function(b) {
+      b.appendChild(appearanceControls());
+    }, true);
     var P0 = window.amoorePush;
-    if (P0 && P0.supported && P0.supported() && P0.configured && P0.configured()) await section(box, "notify", "Уведомления", function(s) {
-      return tabNotify(p, s);
+    if (P0 && P0.supported && P0.supported() && P0.configured && P0.configured()) await acc(box, "notify", "Уведомления", function(b) {
+      return tabNotify(p, b);
+    });
+  }
+  function verFull(v) {
+    var m = /^\s*v?(\d+(?:\.\d+){0,2})\s*$/i.exec(String(v == null ? "" : v));
+    if (!m) return "v" + v;
+    var a = m[1].split(".");
+    while (a.length > 1 && parseInt(a[a.length - 1], 10) === 0) a.pop();
+    return "v" + a.join(".");
+  }
+  function verKey(v) {
+    return String(v || "").split(".").map(function(x) {
+      return parseInt(x, 10) || 0;
+    });
+  }
+  function verCmp(a, b) {
+    var x = verKey(a), y = verKey(b);
+    for (var i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
+    return 0;
+  }
+  function isSoon(v) {
+    return !!(v && (v.soon === true || !v.date && /vitesite|скоро|soon/i.test(String(v.title || ""))));
+  }
+  async function loadChangelog() {
+    try {
+      var C = window.amooreCore;
+      if (C && C.getChangelog) {
+        var l = await C.getChangelog();
+        if (l && l.length) return l;
+      }
+    } catch (e) {
+    }
+    try {
+      var r = await fetch("changelog.json", { cache: "no-cache" });
+      var d = await r.json();
+      return d && d.versions ? d.versions : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  async function tabUpdates(p, box, setCount) {
+    var list = (await loadChangelog()).filter(function(v) {
+      return v && v.version && !isSoon(v);
+    });
+    setCount && setCount(list.length);
+    if (!list.length) {
+      box.appendChild(el("p", { class: "aid-hint", text: "История обновлений пока недоступна." }));
+      return;
+    }
+    var by = {};
+    list.forEach(function(v) {
+      var m = verKey(v.version)[0];
+      (by[m] = by[m] || []).push(v);
+    });
+    var majors = Object.keys(by).map(Number).sort(function(a, b) {
+      return b - a;
+    });
+    majors.forEach(function(m, i) {
+      var g = by[m].slice().sort(function(a2, b) {
+        return verCmp(a2.version, b.version);
+      });
+      var a = accordion({ id: "upd-" + m, title: "v" + m + (g[0].title ? " · " + g[0].title : ""), count: g.length, open: i === 0, nested: true });
+      g.forEach(function(v) {
+        var ul = el("ul", { class: "nx-cl-items" });
+        (v.items || []).forEach(function(t) {
+          ul.appendChild(el("li", { text: t }));
+        });
+        a.body.appendChild(el("div", { class: "aid-ver" }, [el("div", { class: "aid-row" }, [el("b", { text: verFull(v.version) + (v.title ? " · " + v.title : "") }), v.date ? el("small", { text: fmtDt(v.date) }) : null]), ul]));
+      });
+      box.appendChild(a.root);
     });
   }
   async function blockProfile(p, box, reload) {
-    await section(box, "main", null, function(s) {
-      return tabProfile(p, s, reload);
+    box.appendChild(profileHeader(p));
+    await acc(box, "main", "Профиль", function(b) {
+      return tabProfile(p, b, reload);
+    }, true);
+    await acc(box, "sites", "Мои сайты", function(b) {
+      return tabSites(p, b);
     });
-    await section(box, "rewards", null, function(s) {
-      return tabRewards(p, s);
+    await acc(box, "telegram", "Telegram", function(b) {
+      return tabTelegram(p, b, reload);
     });
-    await section(box, "follows", null, function(s) {
-      return tabFollows(p, s);
+    await acc(box, "rewards", "Баллы и история", function(b, c) {
+      return tabRewards(p, b, c);
     });
-    await section(box, "security", "Безопасность", function(s) {
-      return tabSecurity(p, s);
+    await acc(box, "follows", "Люди и подписки", function(b, c) {
+      return tabFollows(p, b, c);
+    });
+    await acc(box, "security", "Безопасность", function(b) {
+      return tabSecurity(p, b);
+    });
+    await acc(box, "devices", "Устройства и сессии", function(b, c) {
+      return tabDevices(p, b, c);
+    });
+    await acc(box, "updates", "История обновлений", function(b, c) {
+      return tabUpdates(p, b, c);
     });
   }
   async function blockBot(p, box, reload) {
-    await section(box, "business", null, function(s) {
-      return tabBusiness(p, s);
+    await acc(box, "business", "Настройки бота", function(b) {
+      return tabBotSettings(p, b);
+    }, true);
+    await acc(box, "memory", "Память бота", function(b, c) {
+      return tabMemory(p, b, c);
     });
   }
 
@@ -1199,7 +1623,11 @@
       if (secId) {
         var sec = body.querySelector('[data-sec="' + secId + '"]');
         secId = null;
-        if (sec && sec.scrollIntoView) sec.scrollIntoView({ block: "start" });
+        if (sec) {
+          var hd = sec.querySelector && sec.querySelector(".aid-acc-h");
+          if (hd && hd.getAttribute("aria-expanded") === "false") hd.click();
+          if (sec.scrollIntoView) sec.scrollIntoView({ block: "start" });
+        }
       }
     }
     var inStudio = !!(host && host.id === "studio-profile-host");
@@ -1511,6 +1939,8 @@
 
   // src/shared/id/main.ts
   var api = {
+    accordion,
+    limitedList,
     godPanel,
     openLogin,
     openSupport,
