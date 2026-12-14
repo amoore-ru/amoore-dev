@@ -12,8 +12,8 @@ const SESSION_KEY = 'amoore_dev_auth';
 const EMAIL_KEY = 'amoore_dev_email';
 const SESSION_TTL_MS = 6 * 60 * 60 * 1000;
 const LANDING_ID = 'landing';
-// Единая версия экосистемы. Должна совпадать с AMOORE_VERSION в amoore-core.js (это проверяет run_qa.sh).
-const AMOORE_VERSION = '6.5.0';          // фоллбэк: живая версия берётся из БД (global_settings.changelog)
+// Единая версия экосистемы. Должна совпадать с AMOORE_VERSION в amoore-core.js.
+const AMOORE_VERSION = '6.5.2';          // фоллбэк: живая версия берётся из БД (global_settings.changelog)
 let liveVersion = null;
 const curVersion = () => liveVersion || AMOORE_VERSION;
 
@@ -1630,6 +1630,99 @@ async function loadLogs() {
     return `<div class="log-card glass"><div class="log-card-row"><strong>${esc(r.who)}</strong><span class="action-pill ${esc(l.action)}">${esc(r.act)}</span></div>
       <div class="log-card-row"><span class="meta">${esc(r.where)}</span><span class="meta">${r.t}</span></div></div>`;
   }).join('');
+}
+
+// ======================================================================= v6.5.2: посетители и ошибки (user_logs)
+// Разбор User-Agent → «Chrome 126 · macOS 14». Без внешних библиотек; порядок проверок важен (Edge/Opera содержат «Chrome»).
+function parseUA(ua) {
+  const s = String(ua || ''); if (!s) return { browser: '—', os: '' };
+  const m = (re) => { const x = re.exec(s); return x ? x[1].split('.')[0] : ''; };
+  let b = 'Браузер', v = '';
+  if (/Edg(e|A|iOS)?\//.test(s)) { b = 'Edge'; v = m(/Edg(?:e|A|iOS)?\/([\d.]+)/); }
+  else if (/OPR\/|Opera/.test(s)) { b = 'Opera'; v = m(/OPR\/([\d.]+)/); }
+  else if (/YaBrowser\//.test(s)) { b = 'Яндекс'; v = m(/YaBrowser\/([\d.]+)/); }
+  else if (/SamsungBrowser\//.test(s)) { b = 'Samsung'; v = m(/SamsungBrowser\/([\d.]+)/); }
+  else if (/Firefox\/|FxiOS\//.test(s)) { b = 'Firefox'; v = m(/(?:Firefox|FxiOS)\/([\d.]+)/); }
+  else if (/Chrome\/|CriOS\//.test(s)) { b = 'Chrome'; v = m(/(?:Chrome|CriOS)\/([\d.]+)/); }
+  else if (/Safari\//.test(s)) { b = 'Safari'; v = m(/Version\/([\d.]+)/); }
+  else if (/Telegram/i.test(s)) b = 'Telegram';
+  let os = '';
+  if (/Windows NT 10/.test(s)) os = 'Windows 10/11'; else if (/Windows/.test(s)) os = 'Windows';
+  else if (/Android/.test(s)) os = 'Android ' + m(/Android ([\d.]+)/);
+  else if (/iPhone|iPad|iPod/.test(s)) os = 'iOS ' + (/OS (\d+)_/.exec(s) || [])[1];
+  else if (/Mac OS X/.test(s)) os = 'macOS ' + ((/Mac OS X (\d+)[._]/.exec(s) || [])[1] || '');
+  else if (/CrOS/.test(s)) os = 'ChromeOS'; else if (/Linux/.test(s)) os = 'Linux';
+  return { browser: (b + ' ' + v).trim(), os: os.trim() };
+}
+let userLogs = [], userNames = {};
+const UL_ERR = (r) => r.event_type === 'error' || r.event_type === 'unhandled_rejection';
+const UL_LABEL = { visit: 'Визит', error: 'Ошибка JS', unhandled_rejection: 'Promise-ошибка', login: 'Вход', custom: 'Событие' };
+function ulFiltered() {
+  const onlyErr = $('ulog-errors')?.checked, ip = ($('ulog-ip')?.value || '').trim().toLowerCase(), br = ($('ulog-browser')?.value || '').trim().toLowerCase();
+  return userLogs.filter(r => {
+    if (onlyErr && !UL_ERR(r)) return false;
+    if (ip && !String(r.ip_address || '').toLowerCase().includes(ip)) return false;
+    // по сырому UA не ищем: в нём у Chrome есть слово Safari
+    if (br) { const p = parseUA(r.user_agent); if (!(p.browser + ' ' + p.os + (p.browser === 'Браузер' ? ' ' + String(r.user_agent || '') : '')).toLowerCase().includes(br)) return false; }
+    return true;
+  });
+}
+function renderUserLogs() {
+  const body = $('ulog-body'); if (!body) return;
+  const rows = ulFiltered();
+  $('ulog-meta').textContent = 'Показано ' + rows.length + ' из ' + userLogs.length + ' (последние 500). Клик по ошибке — полный стек-трейс.';
+  body.innerHTML = rows.length ? rows.map(r => {
+    const p = parseUA(r.user_agent), err = UL_ERR(r), who = r.user_id ? (userNames[r.user_id] || String(r.user_id).slice(0, 8)) : 'Гость';
+    return `<tr class="${err ? 'ulog-row-err' : ''}" data-id="${esc(r.id)}"${err ? ' tabindex="0" role="button" aria-label="Открыть стек-трейс"' : ''}>
+      <td class="nowrap">${esc(fmtDateTime(r.created_at))}</td><td>${esc(who)}</td>
+      <td><span class="ulog-pill ${esc(r.event_type)}">${esc(UL_LABEL[r.event_type] || r.event_type)}</span>${r.site_id ? ' <span class="muted">' + esc(r.site_id) + '</span>' : ''}${r.error_message ? `<span class="ulog-msg">${esc(String(r.error_message).slice(0, 160))}</span>` : ''}</td>
+      <td>${esc(p.browser)}${p.os ? '<br><span class="muted">' + esc(p.os) + '</span>' : ''}</td><td class="nowrap">${esc(r.ip_address || '—')}</td></tr>`;
+  }).join('') : '<tr><td colspan="5" class="muted">Ничего не найдено</td></tr>';
+}
+async function loadUserLogs() {
+  if (!isSuper() && !can('view_logs')) return;
+  const body = $('ulog-body'), btn = $('ulog-refresh');
+  if (btn) { btn.disabled = true; btn.textContent = 'Обновляю…'; }
+  try {
+    const res = await withTimeout(sb.from('user_logs').select('id,user_id,event_type,user_agent,ip_address,error_message,stack_trace,page_url,site_id,created_at').order('created_at', { ascending: false }).limit(500), 12000);
+    if (res.error) throw res.error;
+    userLogs = res.data || [];
+    const ids = [...new Set(userLogs.map(r => r.user_id).filter(Boolean))];
+    if (ids.length) { try { const pr = await sb.from('profiles').select('id,username,display_name').in('id', ids.slice(0, 200)); (pr.data || []).forEach(p => { userNames[p.id] = p.username ? '@' + p.username : (p.display_name || ''); }); } catch (e) { /* имена необязательны */ } }
+    renderUserLogs();
+  } catch (e) {
+    const miss = /user_logs|42P01|does not exist|schema cache/i.test(String(e?.message || e?.code || ''));
+    body.innerHTML = `<tr><td colspan="5" class="muted">${miss ? 'Журнал посетителей ещё не подключён: примените в Supabase миграцию 011 (v6.5.2), таблица user_logs' : esc(friendlyError(e))}</td></tr>`;
+  } finally { if (btn) { btn.disabled = false; btn.textContent = 'Обновить'; } }
+}
+function openUserLog(id) {
+  const r = userLogs.find(x => String(x.id) === String(id)); if (!r || !UL_ERR(r)) return;
+  const p = parseUA(r.user_agent), m = $('ulog-modal');
+  const meta = [['Время', fmtDateTime(r.created_at)], ['Пользователь', r.user_id ? (userNames[r.user_id] || r.user_id) : 'Гость'], ['Тип', UL_LABEL[r.event_type] || r.event_type], ['Сайт', r.site_id || '—'], ['Страница', r.page_url || '—'], ['Браузер и ОС', p.browser + (p.os ? ' · ' + p.os : '')], ['IP', r.ip_address || '—']];
+  $('ulog-modal-meta').innerHTML = meta.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  $('ulog-modal-title').textContent = String(r.error_message || 'Ошибка').slice(0, 120);
+  $('ulog-modal-stack').textContent = (r.error_message || '') + '\n\n' + (r.stack_trace || 'Стек-трейс не передан браузером (например, ошибка из стороннего скрипта).');
+  m.classList.add('visible'); m.setAttribute('aria-hidden', 'false');
+}
+function closeUserLog() { const m = $('ulog-modal'); if (m) { m.classList.remove('visible'); m.setAttribute('aria-hidden', 'true'); } }
+function logsSeg(users) {
+  $('logs-pane-users').hidden = !users; $('logs-pane-actions').hidden = users;
+  [['logs-seg-actions', !users], ['logs-seg-users', users]].forEach(([id, on]) => { const b = $(id); b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  if (users) loadUserLogs();
+}
+if ($('logs-seg-users')) {
+  $('logs-seg-actions').addEventListener('click', () => logsSeg(false));
+  $('logs-seg-users').addEventListener('click', () => logsSeg(true));
+  $('ulog-refresh').addEventListener('click', loadUserLogs);
+  $('ulog-errors').addEventListener('change', renderUserLogs);
+  ['ulog-ip', 'ulog-browser'].forEach(id => { let t; $(id).addEventListener('input', () => { clearTimeout(t); t = setTimeout(renderUserLogs, 150); }); });
+  const rowOpen = (e) => { const tr = e.target.closest && e.target.closest('tr.ulog-row-err'); if (tr) openUserLog(tr.dataset.id); };
+  $('ulog-body').addEventListener('click', rowOpen);
+  $('ulog-body').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); rowOpen(e); } });
+  $('ulog-modal-close').addEventListener('click', closeUserLog);
+  $('ulog-modal').addEventListener('click', (e) => { if (e.target === $('ulog-modal')) closeUserLog(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeUserLog(); });
+  $('ulog-modal-copy').addEventListener('click', () => { navigator.clipboard?.writeText($('ulog-modal-stack').textContent).then(() => toast('Скопировано'), () => toast('Не удалось скопировать', 'error')); });
 }
 
 // ======================================================================= вход / выход / старт

@@ -63,7 +63,7 @@
   function err(e) {
     var m = e && e.message || String(e);
     if (/Invalid login/i.test(m)) return "Неверный email или пароль";
-    if (/otp|token has expired|invalid/i.test(m)) return "Код неверный или устарел";
+    if (/\botp\b|token has expired|invalid (otp|token|code)|otp.*(expired|invalid)/i.test(m)) return "Код неверный или устарел";
     if (/rate limit|too many/i.test(m)) return "Слишком много попыток, подождите немного";
     if (/forbidden/i.test(m)) return "Недостаточно прав";
     if (/username/i.test(m) && /duplicate|unique/i.test(m)) return "Этот username уже занят";
@@ -733,15 +733,34 @@
         } })
       ]));
       var pb = el("button", { class: "aid-btn aid-ghost", type: "button", id: "bot-preview", text: "Показать пример ответа" });
+      var reqId = 0;
+      function clearErrors() {
+        say(msg, "");
+        var root = box.closest ? box.closest(".aid-card") || box : box;
+        Array.prototype.forEach.call(root.querySelectorAll(".aid-err"), function(n) {
+          if (!n.getAttribute("data-keep")) {
+            n.textContent = "";
+          }
+        });
+        prev.classList.remove("aid-prev-err");
+      }
       pb.addEventListener("click", async function() {
+        var my = ++reqId;
         pb.disabled = true;
         prev.hidden = false;
+        clearErrors();
         prev.textContent = "Генерирую пример…";
         try {
           var fn = await S.sb.functions.invoke("bot-preview", { body: collect() });
+          if (my !== reqId) return;
           if (fn.error) throw fn.error;
-          prev.textContent = fn.data && fn.data.text || "Пример недоступен.";
+          var text = fn.data && fn.data.text;
+          if (!text) throw new Error("Пример недоступен.");
+          clearErrors();
+          prev.textContent = text;
         } catch (e) {
+          if (my !== reqId) return;
+          prev.classList.add("aid-prev-err");
           prev.textContent = "Не удалось получить пример: " + err(e);
         }
         pb.disabled = false;

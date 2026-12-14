@@ -43,10 +43,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <script src="amoore-ux.js?v=6.5.0"></script>
-  <link rel="stylesheet" href="style.css?v=6.5.0">
-  <link rel="stylesheet" href="amoore-theme.css?v=6.5.0">
-  <link rel="stylesheet" href="dev-theme.css?v=6.5.0">
+  <script src="amoore-ux.js?v=6.5.2"></script>
+  <link rel="stylesheet" href="style.css?v=6.5.2">
+  <link rel="stylesheet" href="amoore-theme.css?v=6.5.2">
+  <link rel="stylesheet" href="dev-theme.css?v=6.5.2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="pill-shell pill-nav">
@@ -375,6 +375,26 @@
       </div>
 
       <div class="view" id="view-logs">
+        <div class="ulog-seg" role="tablist" aria-label="Раздел логов">
+          <button type="button" class="ulog-seg-b on" role="tab" aria-selected="true" id="logs-seg-actions">Действия</button>
+          <button type="button" class="ulog-seg-b" role="tab" aria-selected="false" id="logs-seg-users">Посетители и ошибки</button>
+        </div>
+        <div id="logs-pane-users" hidden>
+          <div class="logs-toolbar ulog-tools">
+            <label class="ulog-chk"><input type="checkbox" id="ulog-errors"> Показать только ошибки</label>
+            <input type="search" id="ulog-ip" placeholder="Поиск по IP" autocomplete="off" aria-label="Поиск по IP">
+            <input type="search" id="ulog-browser" placeholder="Поиск по браузеру / ОС" autocomplete="off" aria-label="Поиск по браузеру">
+            <button type="button" class="btn btn-primary btn-sm" id="ulog-refresh">Обновить</button>
+          </div>
+          <p class="muted" id="ulog-meta" style="font-size:calc(12px * var(--fs, 1));margin:0 0 8px"></p>
+          <div class="logs-wrap glass ulog-wrap" style="padding:0;overflow:auto">
+            <table class="logs-table" id="ulog-table">
+              <thead><tr><th>Время</th><th>Пользователь</th><th>Событие / Ошибка</th><th>Браузер и ОС</th><th>IP-адрес</th></tr></thead>
+              <tbody id="ulog-body"><tr><td colspan="5" class="muted">Откройте вкладку — загрузка…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="logs-pane-actions">
         <div class="section-title">История действий</div>
         <div class="logs-toolbar">
           <label for="logs-filter" class="muted">Тип события</label>
@@ -394,6 +414,7 @@
             <tbody id="logs-tbody"><tr><td colspan="5"><div class="skeleton-stack" aria-label="Загрузка"><i></i><i></i><i></i></div></td></tr></tbody>
           </table>
           <div class="logs-cards" id="logs-cards"></div>
+        </div>
         </div>
       </div>
     </main>
@@ -420,6 +441,19 @@
           <tbody id="bot-logs-body"><tr><td colspan="5" class="muted">Загрузка…</td></tr></tbody>
         </table>
       </div>
+    </div>
+  </div>
+
+  <!-- v6.5.2: полный стек-трейс ошибки из user_logs -->
+  <div class="modal-overlay" id="ulog-modal" aria-hidden="true">
+    <div class="modal glass sheet logs-modal" role="dialog" aria-modal="true" aria-labelledby="ulog-modal-title">
+      <div class="logs-modal-head">
+        <h3 id="ulog-modal-title" style="margin:0">Ошибка</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="ulog-modal-close" aria-label="Закрыть">✕</button>
+      </div>
+      <dl class="ulog-dl" id="ulog-modal-meta"></dl>
+      <div class="logs-modal-tools"><button type="button" class="btn btn-ghost btn-sm" id="ulog-modal-copy">Копировать</button></div>
+      <pre class="ulog-stack" id="ulog-modal-stack"></pre>
     </div>
   </div>
 
@@ -528,11 +562,11 @@
   </div>
 
   <div class="toast" id="toast"></div>
-  <script src="amoore-id.js?v=6.5.0"></script>
-<script src="amoore-pwa.js?v=6.5.0" defer></script>
-<script src="amoore-cmdk.js?v=6.5.0" defer></script>
-  <script src="digest.js?v=6.5.0"></script>
-  <script src="app.js?v=6.5.0"></script>
-  <script src="amoore-admin-v5.js?v=6.5.0"></script>
+  <script src="amoore-id.js?v=6.5.2"></script>
+<script src="amoore-pwa.js?v=6.5.2" defer></script>
+<script src="amoore-cmdk.js?v=6.5.2" defer></script>
+  <script src="digest.js?v=6.5.2"></script>
+  <script src="app.js?v=6.5.2"></script>
+  <script src="amoore-admin-v5.js?v=6.5.2"></script>
 </body>
 </html>

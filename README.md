@@ -1,72 +1,34 @@
-# amoore Core — Mission Control v3.0.0 «Singularity»
+# amoore-dev
 
-**Новое в 3.0:** вкладка «Дайджест» (сводка за 7 дней + отправка админам в Telegram через бота), красный счётчик новых заявок,
-окно «Что нового» (`changelog.json`), дизайн Deep Glass 3.0 с плавными переходами между вкладками, Event System (все действия — в журнал и в дайджест).
+amoore Core — панель управления экосистемой: сайты, новости, заявки, пользователи и роли, промокоды, бот, журналы действий, посетителей и ошибок. Доступ только у пользователей из таблицы `admins`.
 
-## Быстрый старт обновления
-1. Supabase → SQL Editor: выполните `shared/sql/004_v30_singularity.sql` (индексы, очередь `digest_queue`, Realtime для заявок).
-   По желанию — `shared/sql/cleanup.sql` (сначала блок «ПРЕДПРОСМОТР»).
-2. Задеплойте папки сайтов. **Важно:** в `amoore-ru/_headers` CSS больше не кэшируется «навсегда», а файлы подключены с `?v=3.0.0` —
-   браузеры подхватят новые стили (из-за старого `immutable` на год форма заявки и скелетоны новостей были без оформления).
-3. Для отправки дайджеста ботом: у бота должен быть ключ `SUPABASE_SERVICE_ROLE_KEY` (см. `amoore-ai/README.md`).
+## Стек
 
-## Тесты
-`bash ../run_qa.sh` — быстрые проверки; `bash ../run_qa.sh --browser` — ещё и браузерные (нужен Playwright: `npm i -D playwright`).
-Стенд QA: `qa/` (имитация Supabase в памяти, наборы `landing`, `panel`, `studio`, `digest`).
+HTML, CSS, JavaScript без фреймворков. Клиент Supabase (`@supabase/supabase-js@2`, загружается с jsDelivr). PWA: `manifest.json`, `sw.js`, `offline.html`. Общие модули (`amoore-core.js`, `amoore-id.js`, `amoore-theme.css`, `amoore-splash.js`, `amoore-ux.js`, `amoore-cmdk.js`, `amoore-pwa.js`) генерируются из `src/` корня проекта.
 
----
+## Конфигурация
 
-# amoore Core — Mission Control (Clean Build v1.0)
+Переменные окружения для сборки не требуются: приложение статическое. Публичные параметры подключения к Supabase (URL проекта и publishable-ключ) указаны в файлах `amoore-id.js`, `app.js`; общие модули допускают переопределение через `window.AMOORE_SUPABASE_URL` и `window.AMOORE_SUPABASE_ANON`, объявленные до их загрузки. При смене проекта Supabase значения заменяются во всех перечисленных файлах (для `amoore-core.js` и `amoore-id.js` — в `src/shared/core/config.ts` и `src/shared/id/config.ts`, затем `npm run build:shared`). Ключ `service_role` во фронтенде не используется и размещаться в нём не должен.
 
-Админка экосистемы amoore: чистый HTML/CSS/JS + Supabase. Корень репозитория — это сама админка
-(`index.html`, `app.js`, `style.css`), в папке `shared/` — общее для всей экосистемы.
+Серверные зависимости:
+- Edge Functions: `bot-preview`, `push-news`, `reconnect-webhook`, `send-telegram`, `sso-exchange`.
+- Таблицы и функции базы данных: `sql/DATABASE_FULL_SCHEMA.sql`.
+- Проверка доступности таблиц: `npm run check:db` (из корня проекта; переменные `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`).
 
+## Деплой (Cloudflare Pages)
+
+| Параметр | Значение |
+|---|---|
+| Root directory | `amoore-dev` |
+| Build command | не задаётся |
+| Build output directory | `/` |
+| Production branch | `main` |
+
+Заголовки и редиректы читаются из `_headers`. Перед первым запуском необходимо применить схему базы данных (`sql/DATABASE_FULL_SCHEMA.sql`) и развернуть используемые Edge Functions.
+
+## Локальный запуск
+
+```bash
+cd amoore-dev
+npx serve .
 ```
-index.html · app.js · style.css     ← админка
-shared/
-  amoore-core.js                    ← единый скрипт для всех сайтов (эталон; копия лежит в landing и studio)
-  sql/001_amoore_schema.sql         ← вся база с нуля (идемпотентная, данные не удаляет)
-  edge-functions/send-telegram/     ← Edge Function для сообщений в Telegram (как было)
-```
-
-## Деплой за 4 шага
-1. **Supabase → SQL Editor** → вставить `shared/sql/001_amoore_schema.sql` → Run.
-   Скрипт можно запускать повторно. Старые RLS-политики он заменяет новыми, таблицы и данные не трогает.
-2. Если таблица `admins` пустая: Authentication → Users → Add user, затем раскомментировать блок
-   «ПЕРВЫЙ super_admin» в конце SQL (свой email + длинный токен).
-3. Залить репозиторий на GitHub (хостинг как раньше).
-4. Войти: email + пароль + токен доступа. Сессия хранится 6 часов, дальше достаточно одного токена.
-
-Ключи Supabase (`URL` и `anon`) лежат в начале `app.js` и в `shared/amoore-core.js` — те же, что были.
-
-## Вкладки
-Дашборд → Медиа → Команда → Логи → Настройки (на телефоне — бургер-меню). Вкладка видна, только если у человека есть право.
-
-## Дашборд
-У каждого сайта тумблеры **Статус · Баннер** (при включении появляется поле текста). Для сайта `landing`
-дополнительно **Демо-чат** и **Новости**. Под карточками — форма новостей и последние 10 с кнопкой удаления.
-
-## Роли и права
-`super_admin` (всё) · `admin` (тумблеры, новости, медиа, логи) · `moderator` (только просмотр).
-В «Команда → Права» у super_admin на каждого человека 10 тумблеров, по одному на действие
-(`toggle_status`, `toggle_banner`, `toggle_chat`, `toggle_news`, `manage_news`, `manage_media`,
-`view_logs`, `manage_sites`, `manage_admins`, `download_backup`).
-В базе хранятся только отличия от роли; «Сброс к роли» очищает их. Права проверяются и в интерфейсе, и в самой БД
-(RLS + триггеры), поэтому обойти их через консоль браузера нельзя.
-
-## God Mode
-Открыть закрытый сайт: `https://сайт/?god=ТОКЕН`. Токен проверяется на сервере (RPC `verify_god`), при верном
-сверху появляется золотая плашка с кнопкой «Открыть сайт». Нужно один раз на каждом домене, действует 6 часов.
-
-## Безопасность (что изменилось)
-- Колонка `admins.access_token` недоступна клиенту, токены сверяются только RPC-функциями на сервере.
-- God Mode раньше принимал любой токен без проверки, теперь проверяется на сервере.
-- Токены генерируются через `crypto.getRandomValues` (24 символа), в JSON-бэкап токены не попадают.
-
-## Если что-то пошло не так
-Сообщение «База не обновлена» означает, что не выполнен шаг 1. «Недостаточно прав» означает, что у роли или человека выключен нужный тумблер.
-
-
-## Release v0.3
-
-Сборка Global Update v0.3. См. корневой `QA_REPORT.md` в релизном архиве для изменений и ограничений тестирования.

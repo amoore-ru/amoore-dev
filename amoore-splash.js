@@ -1,8 +1,8 @@
-/* amoore-splash.js — v6.5.0 «CORE». Анимированная заставка «a.» — у каждого сайта своя:
+/* amoore-splash.js — v6.5.2 «CORE». Анимированная заставка «a.» — у каждого сайта своя:
      <html data-brand="ecosystem"> лендинг · "studio" Студия · "core" Core (админка).
    Играет при каждой полной загрузке страницы и при клике на логотип слева сверху (клик = возврат на главную с перезагрузкой).
    Тап / клик / Esc / Enter — пропустить. Не играет: в автотестах (navigator.webdriver; принудительно — ?splash), с ?nosplash, если бренд не задан.
-   ⚠ ГЕНЕРИРУЕТСЯ: шаблон src/shared/splash/splash.template.js + brand/splash/*.svg → scripts/build-splash.mjs. Руками не править. */
+   ⚠ ГЕНЕРИРУЕТСЯ: шаблон src/shared/splash/splash.template.js + src/brand/splash/*.svg → scripts/build-splash.mjs. Руками не править. */
 (function () {
   'use strict';
   var d = document, root = d.documentElement, win = window;

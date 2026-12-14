@@ -1514,3 +1514,24 @@ body.menu-open { overflow: hidden; }
 #set-backup .settings-card-head { flex: 1 1 220px; min-width: 0; }
 #set-backup #backup-btn { flex: 0 0 auto; width: auto; }
 @media (max-width: 560px) { #set-backup #backup-btn { width: 100%; } }
+
+/* v6.5.2: Data Table «Посетители и ошибки» */
+.ulog-seg{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.05);margin-bottom:14px;max-width:100%}
+.ulog-seg-b{border:0;background:transparent;color:inherit;padding:8px 14px;border-radius:10px;font:inherit;cursor:pointer;min-height:40px}
+.ulog-seg-b.on{background:rgba(212,175,55,.18);color:#e9d9a6}
+.ulog-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ulog-tools input[type=search]{flex:1 1 150px;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid rgba(212,175,55,.25);background:rgba(255,255,255,.05);color:inherit;font-size:calc(16px * var(--fs, 1))}
+.ulog-chk{display:inline-flex;gap:8px;align-items:center;cursor:pointer;white-space:nowrap}
+.ulog-wrap{max-height:70vh}
+#ulog-table th{position:sticky;top:0;background:rgba(20,18,30,.96);z-index:1;white-space:nowrap}
+#ulog-table td{vertical-align:top;font-size:calc(13px * var(--fs, 1))}
+#ulog-table tr.ulog-row-err{cursor:pointer}
+#ulog-table tr.ulog-row-err:hover{background:rgba(255,123,123,.08)}
+.ulog-pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:calc(12px * var(--fs, 1));background:rgba(255,255,255,.08)}
+.ulog-pill.error,.ulog-pill.unhandled_rejection{background:rgba(255,123,123,.18);color:#ff9b9b}
+.ulog-pill.visit{background:rgba(61,220,132,.14);color:#6fe3a4}
+.ulog-msg{display:block;margin-top:4px;color:#ff9b9b;overflow-wrap:anywhere;max-width:44ch}
+.ulog-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 10px;font-size:calc(13px * var(--fs, 1))}
+.ulog-dl dt{color:var(--text-muted,#9a96a8)}.ulog-dl dd{margin:0;overflow-wrap:anywhere}
+.ulog-stack{margin:8px 0 0;padding:12px;border-radius:10px;background:rgba(0,0,0,.35);max-height:50vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:calc(12px * var(--fs, 1));line-height:1.45}
+.nowrap{white-space:nowrap}

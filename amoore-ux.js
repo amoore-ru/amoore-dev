@@ -1,7 +1,7 @@
 (function(){try{var d=document.documentElement,a=localStorage.getItem('amoore_text_size'),g=localStorage.getItem('amoore_glass'),S=[.82,.88,.92,1,1.08,1.16,1.26];if(a!==null&&S[+a])d.style.setProperty('--fs',S[+a]);if(g!==null&&+g>=0&&+g<=100)d.style.setProperty('--glass-k',+g/100);}catch(e){}})(); // v5.8.1: размер текста и эффект стекла
 /* =====================================================================
    amoore-ux.js — v4.3 POLISH · единая шапка (Unified Topbar) и тема
-   ЕДИНЫЙ файл для amoore-dev / amoore-ru / amoore-studio: побайтно одинаков (проверяет run_qa.sh).
+   ЕДИНЫЙ файл для amoore-dev / amoore-ru / amoore-studio: побайтно одинаков (синхронизируется scripts/sync_shared.sh).
    Что делает:
    • тема Тёмная/Светлая: хранится в localStorage["theme"], ставит data-theme на <html> до отрисовки;
    • шапка .ux-topbar: бургер-меню на мобильных, кнопка темы, шестерёнка (только админам),
