@@ -11,7 +11,7 @@
   // src/shared/id/config.ts
   var SB_URL = window.AMOORE_SUPABASE_URL || "https://wogouiecoigzmxqccnsk.supabase.co";
   var SB_ANON = window.AMOORE_SUPABASE_ANON || "sb_publishable_iGhPrxcxzUuop_bKdy-k7g_zWPzTT8Q";
-  var SITES = { dev: "https://amoore-dev.pages.dev/", studio: "https://amoore-studio.pages.dev/", landing: "https://amoore.ru/" };
+  var SITES = { dev: "https://core.amoore.cc.cd/", studio: "https://studio.amoore.cc.cd/", landing: "https://amoore.cc.cd/", app: "https://chat.amoore.cc.cd/" };
   var USERNAME_RE = /^[a-z0-9_]{3,24}$/;
   var ROLE_RU = { user: "Пользователь", moderator: "Модератор", admin: "Администратор", super_admin: "Основатель", founder: "Основатель" };
   var ROLE_EN2RU = { founder: "Основатель", cofounder: "Сооснователь", super_admin: "Основатель", superadmin: "Основатель", admin: "Администратор", administrator: "Администратор", moder: "Модератор", moderator: "Модератор", mod: "Модератор", user: "Пользователь" };
@@ -345,8 +345,8 @@
   }
 
   // src/shared/id/profile-helpers.ts
-  var TABS = [["system", "Системные"], ["profile", "Профиль"], ["bot", "Бот"]];
-  var TAB_ALIAS = { business: ["bot", "business"], memory: ["bot", "memory"], devices: ["profile", "devices"], updates: ["profile", "updates"], sites: ["profile", "sites"], telegram: ["profile", "telegram"], rewards: ["profile", "rewards"], follows: ["profile", "follows"], security: ["profile", "security"], notify: ["system", "notify"] };
+  var TABS = [["system", "Системные"], ["profile", "Профиль"], ["bot", "Бот"], ["points", "Баллы"], ["security", "Безопасность"]];
+  var TAB_ALIAS = { business: ["bot", "business"], memory: ["bot", "memory"], devices: ["security", "devices"], updates: ["profile", "updates"], sites: ["profile", "sites"], telegram: ["profile", "telegram"], rewards: ["points", "rewards"], follows: ["profile", "follows"], security: ["security", "security"], notify: ["system", "notify"] };
   function fmtDt(d) {
     return new Date(d).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   }
@@ -900,7 +900,7 @@
     var con = el("input", { type: "text", maxlength: "120", placeholder: "Ваш контакт", autocapitalize: "none", spellcheck: "false" });
     if (prefillEmail) con.value = prefillEmail;
     var send = el("button", { class: "aid-btn", type: "button", text: "Отправить" });
-    function shut() {
+    function shut2() {
       ov.remove();
     }
     send.addEventListener("click", async function() {
@@ -917,7 +917,7 @@
         return;
       }
       say(msg, "Заявка отправлена — ответим лично", true);
-      setTimeout(shut, 1600);
+      setTimeout(shut2, 1600);
     });
     ov = overlay(el("div", { class: "aid-card" }, [
       el("h2", { text: "Нет доступа к почте?", style: "font-size:calc(18px * var(--fs, 1));margin:0 0 6px" }),
@@ -928,10 +928,10 @@
       con,
       msg,
       send,
-      el("button", { class: "aid-btn aid-ghost", type: "button", text: "Закрыть", onclick: shut })
+      el("button", { class: "aid-btn aid-ghost", type: "button", text: "Закрыть", onclick: shut2 })
     ]));
     ov.addEventListener("click", function(e) {
-      if (e.target === ov) shut();
+      if (e.target === ov) shut2();
     });
   }
   function personRow(x) {
@@ -978,9 +978,9 @@
     }
     var box = peopleSearch(), inp = box.querySelector("input"), ov;
     function onKey(e) {
-      if (e.key === "Escape") shut();
+      if (e.key === "Escape") shut2();
     }
-    function shut() {
+    function shut2() {
       document.removeEventListener("keydown", onKey);
       if (ov) ov.remove();
     }
@@ -988,11 +988,11 @@
       el("h2", { text: "Поиск людей" }),
       el("p", { class: "aid-hint", text: "Введите имя или username — от 2 символов" }),
       box,
-      el("button", { class: "aid-btn aid-ghost", type: "button", text: "Закрыть", onclick: shut })
+      el("button", { class: "aid-btn aid-ghost", type: "button", text: "Закрыть", onclick: shut2 })
     ]));
     ov.id = "aid-people-modal";
     ov.addEventListener("click", function(e) {
-      if (e.target === ov || e.target.closest && e.target.closest(".aid-person")) shut();
+      if (e.target === ov || e.target.closest && e.target.closest(".aid-person")) shut2();
     });
     document.addEventListener("keydown", onKey);
     setTimeout(function() {
@@ -1237,7 +1237,7 @@
     var msg = el("div", { class: "aid-err", role: "status" });
     var inp = el("input", { type: "text", maxlength: "32", placeholder: "Промокод", autocomplete: "off", autocapitalize: "characters", id: "promo-input" });
     var ov, btn = el("button", { class: "aid-btn", type: "button", text: "Активировать" });
-    function shut() {
+    function shut2() {
       ov.remove();
     }
     async function go() {
@@ -1255,7 +1255,7 @@
         return;
       }
       var got = r.data && typeof r.data === "object" ? r.data : { points: r.data };
-      shut();
+      shut2();
       promoToast("+" + got.points + " баллов");
       if (onDone) onDone(got.points, got.balance);
     }
@@ -1268,12 +1268,12 @@
       inp,
       msg,
       btn,
-      el("button", { class: "aid-x", type: "button", "aria-label": "Закрыть", text: "×", onclick: shut, style: "position:absolute;top:10px;right:10px" })
+      el("button", { class: "aid-x", type: "button", "aria-label": "Закрыть", text: "×", onclick: shut2, style: "position:absolute;top:10px;right:10px" })
     ]);
     card.style.position = "relative";
     ov = overlay(card);
     ov.addEventListener("click", function(e) {
-      if (e.target === ov) shut();
+      if (e.target === ov) shut2();
     });
     setTimeout(function() {
       inp.focus();
@@ -1589,17 +1589,8 @@
     await acc(box, "telegram", "Telegram", function(b) {
       return tabTelegram(p, b, reload);
     });
-    await acc(box, "rewards", "Баллы и история", function(b, c) {
-      return tabRewards(p, b, c);
-    });
     await acc(box, "follows", "Люди и подписки", function(b, c) {
       return tabFollows(p, b, c);
-    });
-    await acc(box, "security", "Безопасность", function(b) {
-      return tabSecurity(p, b);
-    });
-    await acc(box, "devices", "Устройства и сессии", function(b, c) {
-      return tabDevices(p, b, c);
     });
     await acc(box, "updates", "История обновлений", function(b, c) {
       return tabUpdates(p, b, c);
@@ -1613,15 +1604,28 @@
       return tabMemory(p, b, c);
     });
   }
+  async function blockPoints(p, box, reload) {
+    await acc(box, "rewards", "Баллы и история", function(b, c) {
+      return tabRewards(p, b, c);
+    }, true);
+  }
+  async function blockSecurity(p, box, reload) {
+    await acc(box, "security", "Безопасность", function(b) {
+      return tabSecurity(p, b);
+    });
+    await acc(box, "devices", "Устройства и сессии", function(b, c) {
+      return tabDevices(p, b, c);
+    });
+  }
 
   // src/shared/id/profile.ts
-  var BUILD = { system: blockSystem, profile: blockProfile, bot: blockBot };
+  var BUILD = { system: blockSystem, profile: blockProfile, bot: blockBot, points: blockPoints, security: blockSecurity };
   async function renderProfile(host, tab, onClose) {
     var p = await getProfile(true);
-    if (!p) return null;
+    if (!p && !host) return null;
     ensureCss();
     await loadRoleLabels();
-    var alias = TAB_ALIAS[tab], secId = alias ? alias[1] : null, cur = BUILD[alias ? alias[0] : tab] ? alias ? alias[0] : tab : "profile", body = el("div", { class: "aid-body" }), nav = el("div", { class: "aid-tabs", role: "tablist" });
+    var alias = TAB_ALIAS[tab], secId = alias ? alias[1] : null, cur = BUILD[alias ? alias[0] : tab] ? alias ? alias[0] : tab : "system", body = el("div", { class: "aid-body" }), nav = el("div", { class: "aid-tabs", role: "tablist" });
     var card = el("div", { class: "aid-card aid-wide" + (host ? " aid-inline" : "") }, [nav, body]);
     async function show(t) {
       cur = t;
@@ -1631,6 +1635,10 @@
         b.classList.toggle("on", on);
         b.setAttribute("aria-selected", on ? "true" : "false");
       });
+      if (!p) {
+        body.appendChild(t === "system" ? appearanceControls() : el("p", { text: "Войдите в Amoore ID, чтобы открыть этот раздел." }));
+        return;
+      }
       try {
         await BUILD[t](await getProfile(true), body, function() {
           renderProfile(host, t, onClose);
@@ -1670,8 +1678,77 @@
     return card;
   }
   function openProfile(tab) {
-    return renderProfile(null, typeof tab === "string" ? tab : "profile");
+    return renderProfile(null, typeof tab === "string" ? tab : "system");
   }
+  function closeOv(ov) {
+    var b = Array.prototype.find.call(ov.querySelectorAll("button"), function(x) {
+      return x.textContent === "Закрыть";
+    });
+    if (b) b.click();
+    else ov.remove();
+  }
+  document.addEventListener("keydown", function(e) {
+    var all = document.querySelectorAll(".aid-ov"), ov = all[all.length - 1];
+    if (!ov) return;
+    if (e.key === "Escape") return closeOv(ov);
+    if (e.key !== "Tab") return;
+    var f = ov.querySelectorAll("button:not([disabled]),input,select,textarea,a[href]");
+    if (!f.length) return;
+    var i = Array.prototype.indexOf.call(f, document.activeElement);
+    if (i < 0 || !e.shiftKey && i === f.length - 1 || e.shiftKey && i === 0) {
+      e.preventDefault();
+      f[e.shiftKey ? f.length - 1 : 0].focus();
+    }
+  });
+  document.addEventListener("click", function(e) {
+    if (e.target.classList && e.target.classList.contains("aid-ov")) closeOv(e.target);
+  });
+  var queued = false;
+  function capsules() {
+    queued = false;
+    document.querySelectorAll(".aid-tabs,.ulog-seg,.theme-seg,.chip-tabs").forEach(function(box) {
+      var on = box.querySelector('.on,.active,[aria-selected="true"],[aria-pressed="true"]');
+      if (!on || !on.offsetWidth) return;
+      box.classList.add("au-cap");
+      box.style.setProperty("--cx", on.offsetLeft + "px");
+      box.style.setProperty("--cw", on.offsetWidth + "px");
+    });
+  }
+  function queue() {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(capsules);
+    }
+  }
+  new MutationObserver(queue).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "aria-selected", "aria-pressed", "hidden"] });
+  addEventListener("resize", queue);
+  function openModal() {
+    var a = Array.prototype.filter.call(document.querySelectorAll(".modal-overlay"), function(m) {
+      var s = getComputedStyle(m);
+      return s.display !== "none" && s.visibility !== "hidden" && m.getAttribute("aria-hidden") !== "true";
+    });
+    return a[a.length - 1];
+  }
+  function shut(m) {
+    var b = m.querySelector('[id$="close"],.modal-close,[data-close],[aria-label="Закрыть"]');
+    if (b) b.click();
+  }
+  document.addEventListener("click", function(e) {
+    if (e.target.classList && e.target.classList.contains("modal-overlay")) shut(e.target);
+  });
+  document.addEventListener("keydown", function(e) {
+    var m = openModal();
+    if (!m) return;
+    if (e.key === "Escape") return shut(m);
+    if (e.key !== "Tab") return;
+    var f = m.querySelectorAll("button:not([disabled]),input,select,textarea,a[href]");
+    if (!f.length) return;
+    var i = Array.prototype.indexOf.call(f, document.activeElement);
+    if (i < 0 || !e.shiftKey && i === f.length - 1 || e.shiftKey && i === 0) {
+      e.preventDefault();
+      f[e.shiftKey ? f.length - 1 : 0].focus();
+    }
+  });
 
   // src/shared/id/referral.ts
   var REF_KEY = "amoore_ref";

@@ -13,7 +13,7 @@ const EMAIL_KEY = 'amoore_dev_email';
 const SESSION_TTL_MS = 6 * 60 * 60 * 1000;
 const LANDING_ID = 'landing';
 // Единая версия экосистемы. Должна совпадать с AMOORE_VERSION в amoore-core.js.
-const AMOORE_VERSION = '6.5.2';          // фоллбэк: живая версия берётся из БД (global_settings.changelog)
+const AMOORE_VERSION = '7.0.0';          // фоллбэк: живая версия берётся из БД (global_settings.changelog)
 let liveVersion = null;
 const curVersion = () => liveVersion || AMOORE_VERSION;
 
@@ -1632,7 +1632,7 @@ async function loadLogs() {
   }).join('');
 }
 
-// ======================================================================= v6.5.2: посетители и ошибки (user_logs)
+// ======================================================================= v7.0.0: посетители и ошибки (user_logs)
 // Разбор User-Agent → «Chrome 126 · macOS 14». Без внешних библиотек; порядок проверок важен (Edge/Opera содержат «Chrome»).
 function parseUA(ua) {
   const s = String(ua || ''); if (!s) return { browser: '—', os: '' };
@@ -1692,7 +1692,7 @@ async function loadUserLogs() {
     renderUserLogs();
   } catch (e) {
     const miss = /user_logs|42P01|does not exist|schema cache/i.test(String(e?.message || e?.code || ''));
-    body.innerHTML = `<tr><td colspan="5" class="muted">${miss ? 'Журнал посетителей ещё не подключён: примените в Supabase миграцию 011 (v6.5.2), таблица user_logs' : esc(friendlyError(e))}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="5" class="muted">${miss ? 'Журнал посетителей ещё не подключён: примените в Supabase миграцию 011 (v7.0.0), таблица user_logs' : esc(friendlyError(e))}</td></tr>`;
   } finally { if (btn) { btn.disabled = false; btn.textContent = 'Обновить'; } }
 }
 function openUserLog(id) {

@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   if (window.amooreCmdk) return;
-  var SITES = { 'Лендинг': 'https://amoore.ru/', 'Студия': 'https://amoore-studio.pages.dev/', 'Админка': 'https://amoore-dev.pages.dev/' };
+  var SITES = { 'Лендинг': 'https://amoore.cc.cd/', 'Студия': 'https://studio.amoore.cc.cd/', 'Админка': 'https://core.amoore.cc.cd/' };
   var TARGET = { 'Лендинг': 'landing', 'Студия': 'studio', 'Админка': 'dev' };
   var extra = [], ov = null, sel = 0, shown = [];
 

@@ -576,7 +576,7 @@ html body .spa-view { animation: none !important; }
 }
 
 /* Профиль: широкая невысокая обложка, аватар слева на нижнем крае, кнопки и данные справа от аватара */
-.aid-cover, .user-banner { width: 100%; aspect-ratio: 3 / 1; max-height: 190px; min-height: 96px; border-radius: 18px 18px 0 0; object-fit: cover; display: block; background: linear-gradient(135deg, rgba(var(--nx-gold-rgb, 212, 175, 55), .35), rgba(60, 80, 160, .35)); }
+.aid-cover, .user-banner { width: 100%; aspect-ratio: 3 / 1; max-height: 190px; min-height: 96px; border-radius: 18px 18px 0 0; object-fit: cover; display: block; background: linear-gradient(135deg, rgba(var(--nx-gold-rgb, 212, 175, 55), .35), rgba(160,137,60, .35)); }
 .user-head { display: flex; align-items: flex-end; gap: 16px; padding: 0 16px 14px; margin-top: -40px; position: relative; flex-wrap: wrap; }
 .user-head .user-av, .user-head .user-av-ph { flex: 0 0 auto; margin: 0 !important; width: 88px; height: 88px; border-radius: 50%; border: 4px solid var(--nx-bg, #0d0d0d); }
 .user-head-info { flex: 1 1 220px; min-width: 0; padding-top: 44px; text-align: left; }
@@ -960,7 +960,7 @@ html, body { overflow-x: hidden; max-width: 100vw; }
   --nx-ink: #17161c; --nx-muted: #4c4c4c; --nx-dim: #7a7783;
   --nx-line: rgba(138, 106, 18, .34); --nx-line-soft: rgba(23, 22, 28, .1);
   --nx-gold: #b8922a; --nx-gold-text: #7d5f0f; --nx-gold-rgb: 184, 146, 42;
-  --nx-violet-1: #4a2f8f; --nx-violet-2: #1b1b1b; --nx-violet-glow: rgba(212, 175, 55, .3);
+  --nx-violet-1: #8f792f; --nx-violet-2: #1b1b1b; --nx-violet-glow: rgba(212, 175, 55, .3);
   --nx-ok: #16a34a; --nx-bad: #dc2626; --nx-off: #c9c7cf;
   --bg: var(--nx-bg); --text: var(--nx-ink); --text-dim: var(--nx-muted); --gold: var(--nx-gold);
 }
@@ -1844,11 +1844,11 @@ html body .page-heading-actions :is(button, label, .secondary-button, .ghost-but
 html body .page-heading-actions :is(.primary-button, #new-project-button) { background: var(--nx-gold); color: #000; border-color: transparent; }
 /* ============================================================================================================
    v6.4.0 «BRAND» — логотип «a.» из кита v4 вместо текстового «a.»: плитка в шапке, аватар чата, вход в Core, декор Студии.
-   Цвета плиток — из README кита: ai #D8BE86 (лендинг) · studio #F4F1EA · core #120B22. Бренд страницы задаёт <html data-brand>.
+   Цвета плиток — из README кита: ai #D8BE86 (лендинг) · studio #F4F1EA · core #161616. Бренд страницы задаёт <html data-brand>.
    ============================================================================================================ */
 html { --am-tile: #D8BE86; --am-fg: #0A0A0A; --am-dot: #FFFFFF; --am-line: rgba(10,10,10,.22); }                  /* a. ai — лендинг (ecosystem) */
 html[data-brand="studio"] { --am-tile: #F4F1EA; --am-fg: #0A0A0A; --am-dot: #B08D4A; --am-line: rgba(10,10,10,.30); }
-html[data-brand="core"] { --am-tile: #120B22; --am-fg: #ECE9F5; --am-dot: #A98BF5; --am-line: rgba(169,139,245,.55); }
+html[data-brand="core"] { --am-tile: #161616; --am-fg: #efefef; --am-dot: #e9d697; --am-line: rgba(233,214,151,.55); }
 
 .am-glyph { display: block; width: 100%; height: auto; overflow: visible; }
 .am-glyph .am-dot { fill: var(--am-dot, currentColor); }
@@ -1992,3 +1992,64 @@ html body .aid-sl input[type=range]{border:0!important;background:transparent!im
 /* док: панель не перекрывает содержимое, последний элемент прокрутки виден целиком */
 html body .aid-host,html body .settings-stack{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
 html body .aid-host .aid-btn:last-child,html body .aid-host .aid-err:last-child{margin-bottom:8px}
+/* v6.6.0 PREMIUM UI: общие токены, иконочная навигация, ползунки, кнопки, доступность */
+:root { --au-r: 16px; --au-ctl: 46px; --au-gold: 212,175,55; }
+
+/* навигация: только иконки (текст остаётся для скринридеров) */
+html body.pill-shell .ux-nav .ux-tab { font-size: 0 !important; gap: 0 !important; min-width: 44px; min-height: 44px; justify-content: center; align-items: center; }
+
+/* поля */
+html body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { min-height: var(--au-ctl); border-radius: var(--au-r); font-size: 16px; }
+
+/* ползунки iOS; шаг задаёт разметка */
+html body input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; touch-action: pan-y; }
+html body input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: rgba(var(--au-gold), .32); }
+html body input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+html body input[type="range"]::-moz-range-track { height: 6px; border-radius: 99px; background: rgba(var(--au-gold), .32); }
+html body input[type="range"]::-moz-range-progress { height: 6px; border-radius: 99px; background: rgb(var(--au-gold)); }
+html body input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+
+/* кнопки: отклик, свечение, disabled */
+html body button:not(:disabled):active { scale: .97; }
+html body button { transition: scale .18s cubic-bezier(.34,1.56,.64,1), box-shadow .2s; }
+@media (hover: hover) { html body .btn:not(:disabled):hover { box-shadow: 0 0 18px rgba(var(--au-gold), .28); } }
+html body button:disabled { opacity: .45; cursor: default; }
+html body :is(a, button, input, select, textarea, [role="switch"], [tabindex]):focus-visible { outline: 2px solid rgb(var(--au-gold)); outline-offset: 2px; }
+
+html, html body { overflow-x: clip; }
+html body { overscroll-behavior-y: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  html *, html *::before, html *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+html body.pill-shell .ux-nav .ux-tab :is(.ux-count, .ux-badge) { font-size: 11px; }
+@media (min-width: 1025px) { html body.pill-shell main { max-width: 1200px; margin-inline: auto; } }
+html[data-theme="dark"] body.pill-shell { background-color: #000; }
+html[data-theme="light"] body.pill-shell { background-color: #fff; }
+
+/* типографика, модалки, тосты, сегменты, чипы, карточки */
+html body.pill-shell { font-size: calc(15px * var(--fs, 1)); line-height: 1.5; }
+html body.pill-shell h1 { font-size: clamp(24px, 5vw, 34px); line-height: 1.2; }
+html body .modal { max-height: min(85dvh, 720px); overflow: auto; overscroll-behavior: contain; border-radius: 24px; }
+html body :is(.toast, #toast, .toasts) { bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important; border-radius: var(--au-r); }
+html body :is(.ulog-seg, .theme-seg) { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(var(--au-gold), .1); }
+html body :is(.ulog-seg-b, .theme-seg-btn) { min-height: 38px; border: 0; border-radius: 999px; transition: background-color .25s; }
+html body .chip { min-height: 32px; border-radius: 999px; }
+html body .grid > .card { height: 100%; }
+/* сетки: 4 в ряд в альбоме/на планшете/десктопе, 2 в портрете */
+html body :is(.eco-grid, .feat-grid, .projects-grid, .sites-grid, .stats-row, .cmd-grid, .media-grid, .template-grid):not(#_):not(#_) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px; align-items: stretch; }
+@media (min-width: 768px), (min-width: 568px) and (orientation: landscape) {
+  html body :is(.eco-grid, .feat-grid, .projects-grid, .sites-grid, .stats-row, .cmd-grid, .media-grid, .template-grid):not(#_):not(#_) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 339px) { html body :is(.eco-grid, .feat-grid, .projects-grid, .sites-grid, .media-grid):not(#_):not(#_) { grid-template-columns: minmax(0, 1fr) !important; } }
+html body .bento:not(#_):not(#_) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px; }
+html body .bento:not(#_) > * { grid-column: auto !important; grid-row: auto !important; min-width: 0; }
+@media (min-width: 768px), (min-width: 568px) and (orientation: landscape) {
+  html body .bento:not(#_):not(#_) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  html body :is(.toast, #toast, .toasts):not(#_) { right: 96px !important; bottom: 16px !important; }
+}
+html[data-theme="dark"] body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not(#_) { background-color: #111 !important; color: #fff !important; }
+html body .aid-tabs { overflow-x: auto; scrollbar-width: none; } html body .aid-tabs > button { flex: 1 0 auto; }
+html body .au-cap:not(#_) { position: relative; isolation: isolate; }
+html body .au-cap::before { content: ""; position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; width: var(--cw); transform: translateX(var(--cx)); border-radius: 999px; background: rgba(var(--au-gold), .28); transition: transform .3s cubic-bezier(.3,1.2,.5,1), width .3s; }
+html body .au-cap:not(#_) > * { background: transparent !important; }

@@ -1,0 +1,39 @@
+/* Общий премиальный слой 4 сайтов. Подключается после темы. */
+:root{--pm-ease:cubic-bezier(.2,.8,.2,1);--nx-glass-bg:color-mix(in srgb,var(--pm-surface,#161618) var(--pm-alpha,72%),transparent)!important;--glass:var(--nx-glass-bg)!important}
+body{-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:auto}
+.spa-view,.view,#feed,.page{zoom:var(--pm-zoom,1)}
+button,.btn,.ux-tab,.ux-icon-btn,[role=tab]{transition:transform .18s var(--pm-ease),background-color .2s,opacity .2s}
+button:not(:disabled):active,.btn:active,.ux-tab:active{transform:scale(.94)}
+:focus-visible{outline:2px solid #d4af37;outline-offset:2px}
+.glass,.glass-card,.settings-card,.stat-card,.eco-card,.bento-tile,.card{border-radius:22px}
+@media(hover:hover){.eco-card,.bento-tile,.feat-card,.stat-card,.news-item,button.card{transition:transform .25s var(--pm-ease),box-shadow .25s}.eco-card:hover,.bento-tile:hover,.feat-card:hover,.stat-card:hover,.news-item:hover,button.card:hover{transform:translateY(-3px);box-shadow:0 16px 40px #0004}}
+.spa-view,.view.active,.page,.aid-body>*{animation:pm-in .32s var(--pm-ease)}
+dialog[open],.modal,.aid-card:not(.aid-inline){animation:pm-pop .28s var(--pm-ease)}
+@keyframes pm-in{from{opacity:0;translate:0 10px}}@keyframes pm-pop{from{opacity:0;scale:.95}}
+.pm-card{display:flex;flex-direction:column;gap:6px;margin-top:14px;padding:16px;border-radius:22px;background:var(--nx-glass-bg);border:1px solid #d4af3738}
+.pm-card input[type=range]{width:min(180px,45vw);accent-color:#d4af37}
+@media(min-width:768px){.spa-view{max-width:1200px;margin-inline:auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pm-card .ny-sw{width:52px;height:32px;min-height:32px;padding:0;border-radius:16px;flex:none}
+.login-screen .login-card{width:min(420px,calc(100vw - 32px));margin-inline:auto}
+/* 1. Только вверх-вниз */
+html,body{overflow-x:clip!important;max-width:100%;overscroll-behavior-x:none}body{touch-action:pan-y pinch-zoom}
+.aid-tabs,.settings-tabs,.tabs,[role=tablist],[class*=chips]{flex-wrap:wrap!important;overflow-x:visible!important;max-width:100%}
+table{width:100%!important;min-width:0!important}td,th{overflow-wrap:anywhere;white-space:normal!important;min-width:0!important}pre{white-space:pre-wrap;overflow-wrap:anywhere}img,video,canvas{max-width:100%}
+@media(max-width:600px){td,th{padding:6px 4px!important;font-size:12px}}
+/* 2. Чисто чёрная и чисто белая темы */
+:root,:root[data-theme=dark]{--bg:#000!important;--nx-bg:#000!important;--nx-surface:#0a0a0a!important;--surface:#0a0a0a!important;--bg-elevated:#0c0c0c!important;--pm-bg:#000;--pm-surface:#161616}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#fff!important;--nx-bg:#fff!important;--nx-surface:#fff!important;--surface:#fff!important;--bg-elevated:#fff!important;--pm-bg:#fff;--pm-surface:#fff}}
+:root[data-theme=light]{--bg:#fff!important;--nx-bg:#fff!important;--nx-surface:#fff!important;--surface:#fff!important;--bg-elevated:#fff!important;--pm-bg:#fff;--pm-surface:#fff}
+html,body{background:var(--pm-bg)!important}body::before,body::after,.ambient{background-image:none!important}
+/* 3. Liquid Glass: перламутровая кромка, капля золота и фиолета */
+nav.ux-nav::after,#app>nav::after,.ux-notify::after,dialog[open]::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:conic-gradient(from var(--pm-a,200deg),#d4af3799,#fff9,#b9a4ff66,#a8e6ff55,#fff3,#d4af3799);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.55;transition:opacity .25s}
+@property --pm-a{syntax:"<angle>";inherits:false;initial-value:200deg}
+nav.pm-drag::after{opacity:1;animation:pm-pearl 2.4s linear infinite!important}@keyframes pm-pearl{to{--pm-a:560deg}}
+nav.ux-nav,#app>nav{backdrop-filter:blur(var(--nx-glass-blur,18px)) saturate(180%);-webkit-backdrop-filter:blur(var(--nx-glass-blur,18px)) saturate(180%)}
+.login-screen{background:var(--pm-bg)!important}
+:root[data-theme=light]{--glass:#f2f2f4e6!important;--nx-glass-bg:#ffffffd9!important}
+:root[data-theme=light] #app>header,:root[data-theme=light] #app>nav{box-shadow:0 4px 20px #0000001a}
+dialog[open]::backdrop{animation:pm-fade .25s}@keyframes pm-fade{from{opacity:0}}
+@supports (animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.eco-card,.bento-tile,.feat-card,.news-item{animation:pm-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 45%}}}
+@keyframes pm-reveal{from{opacity:.2;scale:.96}}

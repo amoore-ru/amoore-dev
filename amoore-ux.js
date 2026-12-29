@@ -211,7 +211,7 @@
     its.forEach(function (x) {
       var it = mk('div', 'ux-notify-item' + (x.unread ? ' unread' : '')); it.appendChild(mk('strong', '', x.title));
       if (x.at) it.appendChild(mk('time', '', ago(x.at))); if (x.body) it.appendChild(mk('span', '', x.body));
-      if (x.link && /^#[a-z0-9\/_-]*$/i.test(x.link)) { it.style.cursor = 'pointer'; it.addEventListener('click', function () { location.hash = x.link; close(); }); }
+      var to = x.link || (x.db ? '' : '#news'); if (/^(#[a-z0-9\/_-]*|https:\/\/\S+)$/i.test(to)) { it.style.cursor = 'pointer'; it.tabIndex = 0; it.setAttribute('role', 'button'); var go = function () { if (!x.db && sys) { sys.unread = false; try { localStorage.setItem(SEEN, sys.ver); } catch (e) {} paintDot(); } close(); if (to.charAt(0) === '#') location.hash = to; else window.open(to, '_blank', 'noopener'); }; it.addEventListener('click', go); it.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); }); }
       list.appendChild(it);
     });
     panel.appendChild(list); document.body.appendChild(panel);

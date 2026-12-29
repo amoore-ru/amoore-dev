@@ -43,11 +43,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <script src="amoore-ux.js?v=6.5.2"></script>
-  <link rel="stylesheet" href="style.css?v=6.5.2">
-  <link rel="stylesheet" href="amoore-theme.css?v=6.5.2">
-  <link rel="stylesheet" href="dev-theme.css?v=6.5.2">
+  <script src="amoore-ux.js?v=7.0.0-n2"></script>
+  <link rel="stylesheet" href="style.css?v=7.0.0">
+  <link rel="stylesheet" href="amoore-theme.css?v=7.0.0">
+  <link rel="stylesheet" href="dev-theme.css?v=7.0.0">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="amoore-premium.css?v=7.0.0-x">
 </head>
 <body class="pill-shell pill-nav">
   <div class="login-screen" id="login-screen">
@@ -89,14 +90,14 @@
       </div>
       <div class="ux-panel" id="ux-panel">
         <nav class="ux-nav" id="ux-nav" aria-label="Навигация">
-          <button type="button" class="ux-tab active" data-view="dashboard" id="tab-dashboard">Дашборд</button>
-          <button type="button" class="ux-tab" data-view="logs" id="tab-logs">Логи</button>
-          <button type="button" class="ux-tab" data-view="team" id="tab-team">Команда</button>
-          <button type="button" class="ux-tab" data-view="leads" id="tab-leads">Заявки<span class="ux-badge" id="leads-badge" hidden aria-label="Новых заявок">0</span></button>
-          <button type="button" class="ux-tab" data-view="news" id="tab-news">Новости</button>
-          <button type="button" class="ux-tab" data-view="settings" id="tab-settings">Настройки</button>
+          <button type="button" class="ux-tab active" data-view="dashboard" id="tab-dashboard" title="Дашборд" aria-label="Дашборд">Дашборд</button>
+          <button type="button" class="ux-tab" data-view="logs" id="tab-logs" title="Логи" aria-label="Логи">Логи</button>
+          <button type="button" class="ux-tab" data-view="team" id="tab-team" title="Команда" aria-label="Команда">Команда</button>
+          <button type="button" class="ux-tab" data-view="leads" id="tab-leads" title="Заявки" aria-label="Заявки">Заявки<span class="ux-badge" id="leads-badge" hidden aria-label="Новых заявок">0</span></button>
+          <button type="button" class="ux-tab" data-view="news" id="tab-news" title="Новости" aria-label="Новости">Новости</button>
+          <button type="button" class="ux-tab" data-view="settings" id="tab-settings" title="Настройки" aria-label="Настройки">Настройки</button>
         </nav>
-        <div class="ux-more" id="ux-more" hidden aria-hidden="true"><button type="button" class="ux-tab" data-view="media" id="tab-media">Медиа</button><button type="button" class="ux-tab" data-view="digest" id="tab-digest">Дайджест</button><button type="button" class="ux-tab" data-view="people" id="tab-people" style="display:none">Люди</button></div>
+        <div class="ux-more" id="ux-more" hidden aria-hidden="true"><button type="button" class="ux-tab" data-view="media" id="tab-media" title="Медиа" aria-label="Медиа">Медиа</button><button type="button" class="ux-tab" data-view="digest" id="tab-digest" title="Дайджест" aria-label="Дайджест">Дайджест</button><button type="button" class="ux-tab" data-view="people" id="tab-people" style="display:none" title="Люди" aria-label="Люди">Люди</button></div>
         <div class="ux-group">
           <a class="ux-icon-btn ux-settings-link" data-ux-settings href="#settings" title="Настройки" aria-label="Настройки" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
           <div class="ux-user" data-ux-user hidden><span class="ux-avatar" data-ux-avatar aria-hidden="true"></span><span class="ux-user-name" data-ux-user-name></span></div>
@@ -169,7 +170,7 @@
               <button type="button" class="btn btn-primary btn-sm" id="bot-toggle-btn">Выключить</button>
             </div>
             <div class="bot-switch-row">
-              <div class="bot-switch-text"><b>Чат на сайте</b><small>Видимость вкладки «Чат» на amoore.ru. Не зависит от бота</small></div>
+              <div class="bot-switch-text"><b>Чат на сайте</b><small>Видимость вкладки «Чат» на amoore.cc.cd. Не зависит от бота</small></div>
               <button type="button" class="btn btn-primary btn-sm" id="chat-widget-btn" data-needs="toggle_chat">Выключить</button>
             </div>
           </div>
@@ -259,6 +260,11 @@
       <div class="view" id="view-settings">
         <div class="settings-stack">
 
+          <section class="settings-card glass" id="set-profile" aria-labelledby="set-profile-h">
+            <header class="settings-card-head"><span class="settings-ico" aria-hidden="true"><i class="nx-mark nx-mark-id"></i></span><div><h3 id="set-profile-h">Профиль</h3><p>Единый профиль amoore id — такой же, как на сайте: аватарка, никнейм, привязка Telegram.</p></div></header>
+            <div id="set-profile-host" class="aid-host"><div class="skeleton-stack" aria-label="Профиль загружается"><i></i><i></i><i></i></div></div>
+          </section>
+
           <section class="settings-card glass" id="set-appearance" aria-labelledby="set-appearance-h">
             <header class="settings-card-head"><span class="settings-ico" aria-hidden="true">◐</span><div><h3 id="set-appearance-h">Внешний вид</h3><p>Тема панели. Выбор запоминается в браузере и общий для всех сайтов экосистемы.</p></div></header>
             <div class="theme-seg" role="radiogroup" aria-label="Тема оформления">
@@ -278,11 +284,6 @@
               <button type="button" class="btn btn-primary" id="pm-create">Создать промокод</button>
             </div>
             <div id="pm-list" class="promo-list"></div>
-          </section>
-
-          <section class="settings-card glass" id="set-profile" aria-labelledby="set-profile-h">
-            <header class="settings-card-head"><span class="settings-ico" aria-hidden="true"><i class="nx-mark nx-mark-id"></i></span><div><h3 id="set-profile-h">Профиль</h3><p>Единый профиль amoore id — такой же, как на сайте: аватарка, никнейм, привязка Telegram.</p></div></header>
-            <div id="set-profile-host" class="aid-host"><div class="skeleton-stack" aria-label="Профиль загружается"><i></i><i></i><i></i></div></div>
           </section>
 
           
@@ -444,7 +445,7 @@
     </div>
   </div>
 
-  <!-- v6.5.2: полный стек-трейс ошибки из user_logs -->
+  <!-- v7.0.0: полный стек-трейс ошибки из user_logs -->
   <div class="modal-overlay" id="ulog-modal" aria-hidden="true">
     <div class="modal glass sheet logs-modal" role="dialog" aria-modal="true" aria-labelledby="ulog-modal-title">
       <div class="logs-modal-head">
@@ -562,11 +563,12 @@
   </div>
 
   <div class="toast" id="toast"></div>
-  <script src="amoore-id.js?v=6.5.2"></script>
-<script src="amoore-pwa.js?v=6.5.2" defer></script>
-<script src="amoore-cmdk.js?v=6.5.2" defer></script>
-  <script src="digest.js?v=6.5.2"></script>
-  <script src="app.js?v=6.5.2"></script>
-  <script src="amoore-admin-v5.js?v=6.5.2"></script>
+  <script src="amoore-id.js?v=7.0.0"></script>
+<script src="amoore-pwa.js?v=7.0.0" defer></script>
+<script src="amoore-cmdk.js?v=7.0.0" defer></script>
+  <script src="digest.js?v=7.0.0"></script>
+  <script src="app.js?v=7.0.0"></script>
+  <script src="amoore-admin-v5.js?v=7.0.0"></script>
+<script src="amoore-newyear.js?v=7.0.0-n2" data-site="amoore-dev" defer></script>
 </body>
 </html>
