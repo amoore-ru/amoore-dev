@@ -1944,9 +1944,9 @@
     var msg = el("div", { class: "aid-err", role: "status" });
     var codeInp = el("input", { type: "text", inputmode: "numeric", pattern: "[0-9]*", maxlength: "6", placeholder: "6 цифр из письма", autocomplete: "one-time-code", id: "aid-code" });
     var codeBox = el("div", { class: "aid-codebox", hidden: "" }, [codeInp]);
-    var send = el("button", { class: "aid-btn aid-send", type: "button", id: "aid-send", text: "Выслать код" });
-    var go = el("button", { class: "aid-btn", type: "button", id: "aid-login", text: "Войти" });
-    var reg = el("button", { class: "aid-btn aid-white", type: "button", id: "aid-register", text: "Зарегистрироваться" });
+    var send = el("button", { class: "aid-btn aid-send", type: "button", id: "aid-send", text: "Получить код" });
+    var go = el("button", { class: "aid-btn", type: "button", id: "aid-login", hidden: "", text: "Войти" });
+    var reg = el("button", { class: "aid-link", type: "button", id: "aid-register", text: "Создать аккаунт" });
     var creating = false;
     function say2(t, ok) {
       msg.style.color = ok ? "#3ddc84" : "";
@@ -1955,6 +1955,8 @@
     function sent(isNew) {
       creating = !!isNew;
       codeBox.hidden = false;
+      go.hidden = false;
+      send.className = "aid-link";
       codeInp.value = "";
       say2("Код отправлен на " + inp.value.trim() + " — введите его ниже", true);
       send.textContent = "Выслать код ещё раз";
@@ -1976,11 +1978,25 @@
         btn.disabled = false;
       });
     }
+    var title = el("h2", {}), hint = el("p", {});
+    function view(isNew) {
+      creating = isNew;
+      say2("");
+      codeBox.hidden = true;
+      go.hidden = true;
+      codeInp.value = "";
+      send.className = "aid-btn aid-send";
+      send.textContent = "Получить код";
+      title.textContent = isNew ? "Добро пожаловать в amoore" : "Вход в amoore";
+      hint.textContent = reason || (isNew ? "Укажите почту, и мы пришлём 6-значный код" : "Мы пришлём 6-значный код на почту");
+      go.textContent = isNew ? "Создать аккаунт" : "Войти";
+      reg.textContent = isNew ? "Уже есть аккаунт? Войти" : "Создать аккаунт";
+    }
     send.addEventListener("click", function() {
-      request(false, send);
+      request(creating, send);
     });
     reg.addEventListener("click", function() {
-      request(true, reg);
+      view(!creating);
     });
     codeInp.addEventListener("input", function() {
       codeInp.value = codeInp.value.replace(/\D/g, "").slice(0, 6);
@@ -2007,20 +2023,24 @@
         go.disabled = false;
       });
     });
+    var css = el("style", { text: ".aid-auth{text-align:center;display:flex;flex-direction:column;gap:10px}.aid-auth [hidden]{display:none!important}.aid-auth h2{font-size:28px;margin:0}.aid-auth p{margin:0;opacity:.65}.aid-auth input,.aid-auth .aid-btn{width:100%;min-height:48px;border-radius:999px;box-sizing:border-box;margin:0}.aid-auth input{padding:0 18px;font-size:16px}.aid-auth .aid-send,.aid-auth #aid-login{background:#d4af37;color:#000;border:0;font-weight:600}.aid-mark{font-size:64px;font-weight:800;line-height:1;color:#d4af37}" });
     var kids = [
-      el("h2", { text: "Вход в amoore id" }),
-      el("p", { text: reason || "Введите Email, и мы пришлём 6-значный код" }),
+      css,
+      el("div", { class: "aid-mark", "aria-hidden": "true", text: "a." }),
+      title,
+      hint,
       inp,
-      el("button", { class: "aid-link", type: "button", id: "aid-nomail", text: "Нет доступа к почте?", onclick: function() {
-        openSupport(inp.value.trim());
-      } }),
-      send,
       codeBox,
       msg,
       go,
-      reg
+      send,
+      reg,
+      el("button", { class: "aid-link", type: "button", id: "aid-nomail", text: "Нет доступа к почте?", onclick: function() {
+        openSupport(inp.value.trim());
+      } })
     ];
-    var ov = overlay(el("div", { class: "aid-card" }, kids.concat([
+    view(false);
+    var ov = overlay(el("div", { class: "aid-card aid-auth" }, kids.concat([
       el("button", { class: "aid-btn aid-ghost", type: "button", text: "Закрыть", onclick: function() {
         ov.remove();
       } })
