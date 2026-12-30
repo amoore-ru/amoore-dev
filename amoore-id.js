@@ -1636,7 +1636,7 @@
         b.setAttribute("aria-selected", on ? "true" : "false");
       });
       if (!p) {
-        body.appendChild(t === "system" ? appearanceControls() : el("p", { text: "Войдите в Amoore ID, чтобы открыть этот раздел." }));
+        body.appendChild(t === "system" ? appearanceControls() : el("p", { text: "Войдите в amoore ID, чтобы открыть этот раздел." }));
         return;
       }
       try {
