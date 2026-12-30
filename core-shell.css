@@ -1,0 +1,29 @@
+/* core-shell.css — единственный источник раскладки шапки и навигации Core. Подключается последним. */
+html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #ux-topbar{position:fixed!important;inset:calc(8px + env(safe-area-inset-top,0px)) auto auto 12px!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;display:block!important;transform:none!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible!important;z-index:60}
+html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #ux-topbar::before,html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #ux-topbar::after{display:none!important}
+html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #ux-topbar .ux-bar{position:relative!important;inset:auto!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:4px!important;width:max-content!important;height:auto!important;padding:5px!important;margin:0!important;transform:none!important;border-radius:999px!important}
+html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #ux-topbar :is(.ux-logo,#version-chip,.ux-icon-btn,.bell-wrap,.bell-wrap>button){width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;margin:0!important;padding:0!important;display:grid!important;place-items:center!important;flex:0 0 42px!important}
+html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #ux-topbar .ux-panel{display:contents!important}
+html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #ux-nav{position:fixed!important;display:flex!important;box-sizing:border-box!important;margin:0!important;padding:5px!important;gap:0!important;overflow:visible!important;width:auto!important;height:auto!important;min-height:0!important;max-width:none!important;border-radius:999px!important}
+@media(max-width:767px){
+ html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #ux-nav{flex-direction:row!important;inset:auto 8px calc(10px + env(safe-area-inset-bottom,0px)) 8px!important;transform:none!important}
+ html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #ux-nav>.ux-tab{flex:1 1 0!important;min-width:0!important;width:auto!important;height:52px!important;padding:2px 0!important;font-size:10px!important;letter-spacing:-.2px}
+ html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #app main{padding:calc(76px + env(safe-area-inset-top,0px)) 12px calc(96px + env(safe-area-inset-bottom,0px))!important;margin:0!important}
+}
+@media(min-width:768px){
+ html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #ux-topbar{inset:14px auto auto 14px!important}
+ html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #ux-topbar .ux-bar{flex-direction:column!important}
+ html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #ux-nav{flex-direction:column!important;inset:50% 14px auto auto!important;transform:translateY(-50%)!important;width:80px!important}
+ html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #ux-nav>.ux-tab{flex:0 0 58px!important;width:100%!important;height:58px!important}
+ html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #app main{padding:16px 108px 32px!important;margin:0 auto!important;max-width:1200px;box-sizing:border-box}
+}
+/* backdrop-filter на капсуле делал её «окном» для fixed-навигации — поэтому меню уезжало наверх */
+html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #ux-topbar .ux-bar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;contain:none!important;will-change:auto!important;background:var(--nx-surface,#fff)!important}
+html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #ux-topbar .ux-panel{backdrop-filter:none!important;filter:none!important}
+html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #ux-topbar :is(.ux-logo,#version-chip,.ux-icon-btn,.bell-wrap){position:relative!important;inset:auto!important;transform:none!important}
+html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) :is(#ux-nav,#ux-topbar,#ux-topbar *){translate:none!important}
+html body.pill-shell:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #app{padding:0!important}
+#app #set-backup:not(#_){display:flex!important;flex-direction:column;gap:14px;align-items:stretch}
+#app #set-backup:not(#_)>header{display:flex!important;position:static!important;gap:12px;align-items:center;height:auto!important;width:auto!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;transform:none!important}
+#app #set-backup:not(#_) .settings-ico{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center}
+#app #set-backup:not(#_)>.btn{position:relative!important;inset:auto!important;align-self:flex-start;margin:0!important}

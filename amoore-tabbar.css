@@ -839,3 +839,34 @@ html{
     border-radius:26px!important;
   }
 }
+
+/* Профиль человека в стиле Telegram */
+html body .user-head{display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important;gap:0!important;margin:16px 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body .user-banner{height:120px!important;border-radius:26px!important;margin:0!important}
+html body .user-head .user-av{width:104px!important;height:104px!important;flex:none!important;border-radius:50%!important;object-fit:cover!important;margin:8px auto 10px!important;position:relative!important;inset:auto!important;transform:none!important}
+html body .user-banner + .user-head .user-av{margin-top:-52px!important}
+html body .user-av-ph{display:grid!important;place-items:center!important;font-size:42px!important}
+html body .user-head-info{display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;width:100%!important;min-width:0!important}
+html body .user-head-info h1,html body .user-head-info h2{margin:0!important;font-size:28px!important;overflow-wrap:anywhere}
+html body .user-head-info h1::before,html body .user-head-info h2::before{display:none!important}
+html body .user-actions{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))!important;gap:8px!important;width:100%!important;margin:12px 0 0!important}
+html body .user-actions>*{width:100%!important;min-height:52px!important;margin:0!important;border-radius:999px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+html body .user-body{background:var(--amo-card,#fff)!important;border-radius:26px!important;padding:4px 16px!important;margin:0 0 16px!important;text-align:left!important}
+html[data-theme="dark"] body .user-body{background:#1c1c1e!important}
+html body .user-body>p{margin:0!important;padding:11px 0!important}
+html body .user-body>p+p{border-top:1px solid rgba(128,128,128,.25)!important}
+html body .user-bio::before{content:"о себе";display:block;font-size:13px;opacity:.6}
+html body .user-since::before{content:"в amoore";display:block;font-size:13px;opacity:.6}
+html body .user-body:empty{display:none!important}
+html body .tgp-back{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid rgba(128,128,128,.3);background:rgba(128,128,128,.14);color:inherit;font-size:28px;line-height:1;padding:0;margin:0}
+html body .tgp-acts{display:flex;justify-content:center;gap:14px;width:100%;margin-top:14px}
+html body .tgp-acts button{display:flex;flex-direction:column;align-items:center;gap:6px;width:72px;border:0;background:none;color:inherit;font:inherit;font-size:12px;padding:0;margin:0;box-shadow:none}
+html body .tgp-acts i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:rgba(128,128,128,.16);border:1px solid rgba(128,128,128,.28);transition:transform .35s}
+html body .tgp-acts button:active i{transform:scale(.92)}
+html body .tgp-acts [aria-pressed=true] i{background:#d4a94e;color:#000}
+html body .tgp-acts svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html body .user-body>p.tgp-row small{display:block;font-size:13px;opacity:.6}
+html body .user-body>p.tgp-row span{font-size:17px}
+html body .user-head.tgp-full .user-av{width:100%!important;height:auto!important;aspect-ratio:1;border-radius:26px!important;margin:0 0 10px!important;font-size:120px!important}
+html body .user-head .user-av{pointer-events:auto!important;cursor:pointer;z-index:1}
+html body .user-head.tgp-full .user-av.user-av{max-width:none!important;max-height:none!important;min-width:100%!important;display:grid!important;place-items:center!important}html body .user-head+.user-body{margin-top:16px!important}

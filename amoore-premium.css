@@ -37,3 +37,18 @@ nav.ux-nav,#app>nav{backdrop-filter:blur(var(--nx-glass-blur,18px)) saturate(180
 dialog[open]::backdrop{animation:pm-fade .25s}@keyframes pm-fade{from{opacity:0}}
 @supports (animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.eco-card,.bento-tile,.feat-card,.news-item{animation:pm-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 45%}}}
 @keyframes pm-reveal{from{opacity:.2;scale:.96}}
+
+/* Фон под модалками не скроллится */
+html:has(#cmdk,.aid-ov),html:has(#cmdk,.aid-ov) body{overflow:hidden!important;overscroll-behavior:none}
+#cmdk,.aid-ov,#cmdk ul{overscroll-behavior:contain}
+
+/* Чужой профиль в духе Telegram: всё по центру, крупный аватар, информация отдельной карточкой */
+.user-card.user-public{background:transparent!important;border:0!important;overflow:visible!important}
+.user-card.user-public .user-head{flex-direction:column!important;align-items:center!important;margin:0!important;padding:24px 0 0!important;text-align:center}
+.user-card.user-public .user-head .user-av,.user-card.user-public .user-head .user-av-ph{width:112px!important;height:112px!important;border:0!important}
+.user-card.user-public .user-head-info{flex:0 0 auto!important;width:100%;padding:0!important;text-align:center!important}
+.user-card.user-public .user-actions{justify-content:center!important;flex-wrap:wrap;gap:8px}
+.user-card.user-public .user-body{margin-top:16px;padding:16px!important;border-radius:20px;background:var(--nx-surface);border:1px solid var(--nx-line);text-align:left}
+
+/* Таймер читается в светлой теме */
+html[data-theme="light"] body .ny-chip.ny-chip:not(#_):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7){color:#6e5208!important;-webkit-text-fill-color:#6e5208!important}
