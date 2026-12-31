@@ -51,8 +51,9 @@
 <link rel="stylesheet" href="amoore-premium.css?v=7.1.0-fix4">
 <meta name="amoore-vapid-public-key" content="BI2580jJHmxRP8Y-TnCEyRWVhBlDzFCe84fUofKEJjxr0PXrpvKYy0DznFjZLn6aCGgWwDFNUFtdh2gGuY71Hgk">
 <style>#login-screen .login-card{text-align:center;border-radius:32px}#login-screen input,#login-screen .btn{min-height:48px;border-radius:999px;box-sizing:border-box;width:100%}#login-screen input{padding:0 18px;font-size:16px}#login-screen .login-logo .mark{background:none;border:0;box-shadow:none;color:#d4af37}</style>
-<link rel="stylesheet" href="amoore-tabbar.css?v=7.1.0-fix12">
+<link rel="stylesheet" href="amoore-tabbar.css?v=7.1.0-fix14">
   <link rel="stylesheet" href="core-shell.css?v=7.1.0-fix4">
+<style>.core-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 16px;border-radius:999px;background:#8882}.core-seg button{min-height:38px;margin:0;border:0;border-radius:999px;background:none;color:inherit;font:600 13px system-ui;cursor:pointer}.core-seg button[aria-selected=true]{background:#d4a94e;color:#111}.dash-row{display:block;padding:6px 0;border-top:1px solid rgba(128,128,128,.2);overflow-wrap:anywhere}.dash-row small{display:block;opacity:.6}</style>
 </head>
 <body class="pill-shell pill-nav">
   <div class="login-screen" id="login-screen">
@@ -95,14 +96,15 @@
       </div>
       <div class="ux-panel" id="ux-panel">
         <nav class="ux-nav" id="ux-nav" aria-label="Навигация">
-          <button type="button" class="ux-tab active" data-view="dashboard" id="tab-dashboard" title="Дашборд" aria-label="Дашборд">Дашборд</button>
-          <button type="button" class="ux-tab" data-view="logs" id="tab-logs" title="Логи" aria-label="Логи">Логи</button>
-          <button type="button" class="ux-tab" data-view="team" id="tab-team" title="Команда" aria-label="Команда">Команда</button>
-          <button type="button" class="ux-tab" data-view="leads" id="tab-leads" title="Заявки" aria-label="Заявки">Заявки<span class="ux-badge" id="leads-badge" hidden aria-label="Новых заявок">0</span></button>
-          <button type="button" class="ux-tab" data-view="news" id="tab-news" title="Новости" aria-label="Новости">Новости</button>
-          <button type="button" class="ux-tab" data-view="settings" id="tab-settings" title="Настройки" aria-label="Настройки">Настройки</button>
-        </nav>
-        <div class="ux-more" id="ux-more" hidden aria-hidden="true"><button type="button" class="ux-tab" data-view="media" id="tab-media" title="Медиа" aria-label="Медиа">Медиа</button><button type="button" class="ux-tab" data-view="digest" id="tab-digest" title="Дайджест" aria-label="Дайджест">Дайджест</button><button type="button" class="ux-tab" data-view="people" id="tab-people" style="display:none" title="Люди" aria-label="Люди">Люди</button></div>
+          <a class="ux-tab" data-home="home" href="https://chat.amoore.cc.cd/" id="tab-chat" title="Вернуться в чат" aria-label="Вернуться в чат">Чат</a>
+<button type="button" class="ux-tab active" data-view="dashboard" id="tab-dashboard" title="Дашборд" aria-label="Дашборд">Дашборд</button>
+<button type="button" class="ux-tab" data-view="news" id="tab-news" title="Новости" aria-label="Новости">Новости</button>
+<button type="button" class="ux-tab" data-view="team" id="tab-team" title="Команда" aria-label="Команда">Команда</button>
+<button type="button" class="ux-tab" data-view="leads" id="tab-leads" title="Заявки" aria-label="Заявки">Заявки<span class="ux-badge" id="leads-badge" hidden aria-label="Новых заявок">0</span></button>
+<button type="button" class="ux-tab" data-view="logs" id="tab-logs" title="Логи" aria-label="Логи">Логи</button>
+<button type="button" class="ux-tab" data-view="settings" id="tab-settings" title="Настройки" aria-label="Настройки">Настройки</button>
+</nav>
+        <div class="ux-more" id="ux-more" hidden aria-hidden="true"><button type="button" class="ux-tab" data-view="media" id="tab-media" title="Медиа" aria-label="Медиа">Медиа</button><button type="button" class="ux-tab" data-view="digest" id="tab-digest" title="Дайджест" aria-label="Дайджест">Дайджест</button></div>
         <div class="ux-group">
           <a class="ux-icon-btn ux-settings-link" data-ux-settings href="#settings" title="Настройки" aria-label="Настройки" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
           <div class="ux-user" data-ux-user hidden><span class="ux-avatar" data-ux-avatar aria-hidden="true"></span><span class="ux-user-name" data-ux-user-name></span></div>
@@ -132,17 +134,10 @@
       </div>
       <!-- DASHBOARD -->
       <div class="view active" id="view-dashboard">
-        <section class="admin-card glass onboarding-card" id="onboarding-card" hidden aria-labelledby="onboarding-title">
-          <div class="admin-card-info"><h3 id="onboarding-title">Давай настроим экосистему!</h3><p class="muted">Проверим базу, Telegram-бота и выполним первые шаги.</p>
-            <div id="onboarding-checks" class="onboarding-checks"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line"></div></div>
-          </div>
-          <div class="onboarding-actions"><button type="button" class="btn btn-primary btn-sm" id="onboarding-news">Создать первую новость</button><button type="button" class="btn btn-ghost btn-sm" id="onboarding-god">Настроить God Mode</button><button type="button" class="btn btn-ghost btn-sm" id="onboarding-refresh">Повторить проверку</button></div>
-        </section>
-        <div class="stats-row">
-          <div class="stat-card glass"><div class="stat-value" id="stat-total">—</div><div class="stat-label">Сайтов</div></div>
-          <div class="stat-card glass"><div class="stat-value" id="stat-open">—</div><div class="stat-label">Открыто</div></div>
-          <div class="stat-card glass danger"><div class="stat-value" id="stat-closed">—</div><div class="stat-label">Закрыто</div></div>
-          <button type="button" class="stat-card glass stat-leads" id="stat-leads-card" title="Открыть заявки"><div class="stat-value" id="stat-leads">—</div><div class="stat-label">Новых заявок</div></button>
+        <div class="stats-row"><div class="stat-card glass" data-super><div class="stat-value" id="stat-users">—</div><div class="stat-label">Пользователей</div></div><div class="stat-card glass" data-super><div class="stat-value" id="stat-users-new">—</div><div class="stat-label">Новых за 7 дней</div></div><button class="stat-card glass stat-leads" type="button" id="stat-leads-card" title="Открыть заявки"><div class="stat-value" id="stat-leads">—</div><div class="stat-label">Новых заявок</div></button><div class="stat-card glass"><div class="stat-value" id="stat-leads-done">—</div><div class="stat-label">Обработано заявок</div></div></div>
+        <div class="widgets-row">
+          <div class="widget glass" id="dash-errors-widget"><div class="widget-title">Последние ошибки</div><div id="dash-errors" class="mini-audit"></div></div>
+          <div class="widget glass"><div class="widget-title">Последняя новость</div><div id="dash-news" class="widget-meta">—</div></div>
         </div>
         <div class="widgets-row">
           <div class="widget glass">
@@ -156,13 +151,6 @@
           </div>
         </div>
 
-        <div class="section-head" style="margin-top:28px">
-          <div class="section-title">Сайты экосистемы</div>
-          <button type="button" class="btn btn-primary btn-sm" id="add-site-btn" style="display:none">+ Добавить сайт</button>
-        </div>
-        <div class="sites-grid" id="sites-grid"><div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div></div>
-
-        
         <div class="admin-card glass bot-card" id="bot-status-card" style="margin-top:24px">
           <div class="admin-card-info">
             <h3 style="margin:0 0 8px">Telegram-бот</h3>
@@ -187,12 +175,7 @@
         </div>
 
       
-        <div class="settings-stack" style="margin-top:24px">
-          <section class="settings-card glass" id="set-backup" aria-labelledby="set-backup-h">
-            <header class="settings-card-head"><span class="settings-ico" aria-hidden="true">⇩</span><div><h3 id="set-backup-h">Бэкап</h3><p>Сайты, новости и пользователи (без токенов доступа) одним JSON-файлом.</p></div></header>
-            <button type="button" class="btn btn-primary" id="backup-btn"><span id="backup-btn-text">Скачать JSON-бэкап базы</span></button>
-          </section>
-        </div>
+        
       </div>
 
       <!-- MEDIA -->
@@ -305,10 +288,22 @@
             <button type="button" class="ux-logout ux-logout-inline" data-ux-logout hidden>Выйти</button>
           </section>
         </div>
+      <div data-manage-sites><div class="section-head" style="margin-top:28px">
+          <div class="section-title">Сайты экосистемы</div>
+          <button type="button" class="btn btn-primary btn-sm" id="add-site-btn" style="display:none">+ Добавить сайт</button>
+        </div>
+        <div class="sites-grid" id="sites-grid"><div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div></div>
+<button type="button" class="btn btn-ghost btn-sm" id="onboarding-god" data-super>Настроить God Mode</button></div>
+<div class="settings-stack" style="margin-top:24px">
+          <section class="settings-card glass" id="set-backup" aria-labelledby="set-backup-h">
+            <header class="settings-card-head"><span class="settings-ico" aria-hidden="true">⇩</span><div><h3 id="set-backup-h">Бэкап</h3><p>Сайты, новости и пользователи (без токенов доступа) одним JSON-файлом.</p></div></header>
+            <button type="button" class="btn btn-primary" id="backup-btn"><span id="backup-btn-text">Скачать JSON-бэкап базы</span></button>
+          </section>
+        </div>
       </div>
 
       <!-- TEAM -->
-      <div class="view" id="view-team">
+      <div class="view" id="view-team"><div class="core-seg" role="tablist" data-super><button type="button" role="tab" data-go="team">Админы</button><button type="button" role="tab" data-go="people">Люди</button></div>
         <div class="section-title">Добавить пользователя</div>
         <div class="team-form glass" id="add-admin-wrap">
           <form id="add-admin-form">
@@ -374,7 +369,7 @@
         <div id="leads-list" class="stack" style="margin-top:16px"><div class="skeleton-stack" aria-label="Загрузка"><i></i><i></i><i></i></div></div>
       </div>
 
-      <div class="view" id="view-people">
+      <div class="view" id="view-people"><div class="core-seg" role="tablist" data-super><button type="button" role="tab" data-go="team">Админы</button><button type="button" role="tab" data-go="people">Люди</button></div>
         <h2>Люди</h2><p class="muted">Все аккаунты amoore id. Доступно только основателю.</p>
         <input type="search" id="people-search" placeholder="Поиск по email или username" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid rgba(212,175,55,.25);background:rgba(255,255,255,.05);color:inherit;font-size:calc(16px * var(--fs, 1));margin-top:12px">
         <div id="people-list" class="stack" style="margin-top:16px"></div>
@@ -568,13 +563,13 @@
   </div>
 
   <div class="toast" id="toast"></div>
-  <script src="amoore-id.js?v=7.1.0-fix12"></script>
+  <script src="amoore-id.js?v=7.1.0-fix14"></script>
 <script src="amoore-pwa.js?v=7.0.0" defer></script>
-<script src="amoore-cmdk.js?v=7.1.0-fix12" defer></script>
+<script src="amoore-cmdk.js?v=7.1.0-fix14" defer></script>
   <script src="digest.js?v=7.0.0"></script>
-  <script src="app.js?v=7.1.0-fix12"></script>
+  <script src="app.js?v=7.1.0-fix14"></script>
   <script src="amoore-admin-v5.js?v=7.0.0"></script>
-<script src="amoore-newyear.js?v=7.1.0-fix12" data-site="amoore-dev" defer></script><script src="amoore-tabbar.js?v=7.1.0-fix12" defer></script>
-<script src="amoore-glass.js?v=7.1.0-fix12" defer></script>
+<script src="amoore-newyear.js?v=7.1.0-fix14" data-site="amoore-dev" defer></script><script src="amoore-tabbar.js?v=7.1.0-fix14" defer></script>
+<script src="amoore-glass.js?v=7.1.0-fix14" defer></script>
 </body>
 </html>

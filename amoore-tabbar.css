@@ -486,7 +486,7 @@ html body nav.amo-tabs:not(#_):not(#__):not(#___):not(#_4).amo-drag>.amo-ind{
 html body nav.amo-tabs:not(#_):not(#__):not(#___):not(#_4):is(.amo-tap,.amo-drag)>.amo-ind{
   scale:1.14 1.28!important;
   background-color:rgba(160,160,160,.1)!important;
-  box-shadow:inset 2px 0 2px rgba(255,60,90,.6),inset -2px 0 2px rgba(50,140,255,.6),inset 0 2px 2px rgba(90,255,170,.35),inset 0 -2px 3px rgba(255,200,60,.35),inset 0 0 14px rgba(255,255,255,.22),0 8px 22px rgba(0,0,0,.22)!important;
+  box-shadow:inset 2px 0 2px rgba(255,255,255,0.22),inset -2px 0 2px rgba(50,140,255,.6),inset 0 2px 2px rgba(90,255,170,.35),inset 0 -2px 3px rgba(255,200,60,.35),inset 0 0 14px rgba(255,255,255,.22),0 8px 22px rgba(0,0,0,.22)!important;
   -webkit-backdrop-filter:saturate(1.8) brightness(1.12);
   backdrop-filter:saturate(1.8) brightness(1.12);
 }
@@ -584,7 +584,7 @@ html body nav.amo-tabs:not(#_):not(#__):not(#___):not(#_4):not(#_5):is(.amo-tap,
   backdrop-filter:none!important;
 }
 html body nav.amo-tabs:not(#_):not(#__):not(#___):not(#_4):not(#_5):is(.amo-drag,.amo-move)>.amo-ind{
-  box-shadow:inset 1px 0 1px rgba(255,60,90,.28),inset -1px 0 1px rgba(50,140,255,.28),inset 0 0 6px rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.14)!important;
+  box-shadow:inset 1px 0 1px rgba(255,255,255,0.14),inset -1px 0 1px rgba(50,140,255,.28),inset 0 0 6px rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.14)!important;
 }
 html body :is(.ux-bar,#app>header) :is(#pill-search,#search-toggle,#theme-toggle,.ux-bell,#theme,#bell,#find):not(#_6){
   background:rgba(128,128,128,calc(.06 + var(--glass-k,.5) * .14))!important;
@@ -639,7 +639,7 @@ html body .profile-host:not(#_6),html body .profile-host :is(.aid-card,.aid-body
 }
 html body nav.amo-tabs:not(#_):not(#__):not(#___):not(#_4):not(#_5):not(#_9).amo-drag>.amo-ind{
   scale:calc(1.14 + var(--a,0) * .035) calc(1.28 - var(--a,0) * .02)!important;
-  box-shadow:inset calc(2px + var(--v,0) * 1px) 0 3px -1px rgba(255,45,85,.8),inset calc(-2px + var(--v,0) * 1px) 0 3px -1px rgba(10,132,255,.8),inset 0 2px 3px -1px rgba(48,209,88,.45),inset 0 -2px 3px -1px rgba(255,214,10,.45),inset 0 0 10px rgba(255,255,255,.2),calc(var(--v,0) * -1.5px) 0 7px -3px rgba(255,45,85,.6),calc(var(--v,0) * 1.5px) 0 7px -3px rgba(10,132,255,.6)!important;
+  box-shadow:inset calc(2px + var(--v,0) * 1px) 0 3px -1px rgba(255,255,255,0.22),inset calc(-2px + var(--v,0) * 1px) 0 3px -1px rgba(255,255,255,0.22),inset 0 2px 3px -1px rgba(48,209,88,.45),inset 0 -2px 3px -1px rgba(255,255,255,.1),inset 0 0 10px rgba(255,255,255,.2),calc(var(--v,0) * -1.5px) 0 7px -3px rgba(255,255,255,0.22),calc(var(--v,0) * 1.5px) 0 7px -3px rgba(255,255,255,0.22)!important;
 }
 html body .glass-card.profile-panel:not(#_):not(#_6){
   background:none!important;

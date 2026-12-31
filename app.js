@@ -312,7 +312,9 @@ document.addEventListener('click', e => { const b = e.target.closest('#news-subt
 let viewTimer = 0;
 function switchView(name) {
   if (!VIEW_RULES[name] || !VIEW_RULES[name]()) name = 'dashboard';
-  document.querySelectorAll('.ux-tab').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  const tabName = name === 'people' ? 'team' : name;   // «Люди» живут внутри «Команды»
+  document.querySelectorAll('.ux-tab[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === tabName));
+  document.querySelectorAll('.core-seg [data-go]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.go === name)));
   document.querySelector('[data-ux-settings]')?.classList.toggle('active', name === 'settings');
   const next = $('view-' + name), prev = document.querySelector('.view.active');
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -328,7 +330,7 @@ function switchView(name) {
   if (name === 'dashboard') loadDashboard();
   if (name === 'news') { loadNewsAdmin(); if (newsPane === 'updates') renderUpdatesPane(); }
   if (name === 'media') loadMedia();
-  if (name === 'settings') renderSettingsBlocks();
+  if (name === 'settings') { renderSettingsBlocks(); loadSites(); }
   if (name === 'team') loadTeam();
   if (name === 'logs') loadLogs();
   if (name === 'leads') loadLeads();
@@ -336,7 +338,8 @@ function switchView(name) {
   window.amooreV5?.onView(name);
 }
 const closeMobileMenu = () => window.amooreUX?.closeMenu();
-document.querySelectorAll('.ux-tab').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+document.querySelectorAll('.ux-tab[data-view]').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+document.addEventListener('click', e => { const b = e.target.closest('.core-seg [data-go]'); if (b) switchView(b.dataset.go); });
 document.querySelector('[data-ux-settings]')?.addEventListener('click', e => { e.preventDefault(); switchView('settings'); });
 
 // ======================================================================= глобальный поиск по новостям, сайтам и администраторам
@@ -385,11 +388,26 @@ document.querySelector('[data-ux-settings]')?.addEventListener('click', e => { e
 })();
 
 // ======================================================================= дашборд
+/* Только то, что вернула база. Не вернула — прочерк с причиной в подсказке, а не выдуманный ноль. */
+async function loadDashStats() {
+  const put = (id, q) => { const n = $(id); if (!n) return; q.then(r => { n.textContent = r.error ? '—' : String(r.count ?? 0); n.title = r.error ? friendlyError(r.error) : ''; }); };
+  const head = t => sb.from(t).select('id', { count: 'exact', head: true });
+  if (isSuper()) { put('stat-users', head('profiles')); put('stat-users-new', head('profiles').gte('created_at', new Date(Date.now() - 7 * 864e5).toISOString())); }
+  if (VIEW_RULES.leads()) put('stat-leads-done', head('leads').eq('status', 'done'));
+  const errs = $('dash-errors');
+  $('dash-errors-widget').hidden = !can('view_logs');
+  if (errs && can('view_logs')) sb.from('user_logs').select('error_message,page_url,created_at').in('event_type', ['error', 'unhandled_rejection']).order('created_at', { ascending: false }).limit(5).then(r => {
+    errs.innerHTML = r.error ? esc(friendlyError(r.error)) : !r.data?.length ? 'Ошибок нет' : r.data.map(x => `<span class="dash-row">${esc((x.error_message || 'Без текста').slice(0, 120))}<small>${esc(new Date(x.created_at).toLocaleString('ru'))}</small></span>`).join('');
+  });
+  const news = $('dash-news');
+  if (news) sb.from('news').select('title,created_at').order('created_at', { ascending: false }).limit(1).then(r => {
+    news.textContent = r.error ? friendlyError(r.error) : r.data?.length ? r.data[0].title + ' · ' + new Date(r.data[0].created_at).toLocaleDateString('ru') : 'Новостей пока нет';
+  });
+}
 function loadDashboard() {
-  loadSites();
+  loadDashStats();
   loadVisits();
   if (can('view_logs')) loadMiniAudit();
-  loadOnboarding();
   loadBotStatus();        // раньше статус бота запрашивался только после клика по тумблеру и вечно висел на «Загрузка…»
 }
 // Статус бота обновляем каждые 30 с, пока открыт дашборд (бот мог включиться/выключиться из другого места)
@@ -439,9 +457,6 @@ function toggleRow(site, act, label, sub, on, allowed, style) {
 
 function renderSites() {
   const grid = $('sites-grid');
-  $('stat-total').textContent = sitesCache.length;
-  $('stat-open').textContent = sitesCache.filter(s => s.status === 'open').length;
-  $('stat-closed').textContent = sitesCache.filter(s => s.status !== 'open').length;
   setLeadsStat(leadsNewCount);
   if (!sitesCache.length) { grid.innerHTML = '<div class="loading-state">Здесь пока пусто. Добавьте первый сайт экосистемы.</div>'; return; }
   grid.innerHTML = sitesCache.map(site => {

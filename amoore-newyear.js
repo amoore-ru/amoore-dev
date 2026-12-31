@@ -20,7 +20,7 @@ function start(){
  function draw(t){if(!cv)return;raf=requestAnimationFrame(draw);if(t>read){read=t+400;snow=get('snow',1);decor=get('decor',1);var am=+get('amount',60);garland(decor);f.n=snow?am*2|0:0;
    /* Чем меньше снега, тем выше частота кадров. */ gap=!f.n?0:am>60?32:15}
   if(t-prev<gap)return;var k60=Math.min(4,(t-(last||t))/16.7);prev=last=t;
-  var d=devicePixelRatio||1,light=document.documentElement.dataset.theme==='light';W=innerWidth;H=innerHeight;
+  var d=Math.min(devicePixelRatio||1,1.5),light=document.documentElement.dataset.theme==='light';W=innerWidth;H=innerHeight;
   if(cv.width!==W*d|0||cv.height!==H*d|0){cv.width=W*d;cv.height=H*d}c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
   var ink=light?'rgba(110,145,195,':'rgba(255,255,255,';
   /* Метель: порыв на несколько секунд примерно раз в полминуты. */
@@ -51,7 +51,7 @@ function countdown(v){
  chip=document.createElement('button');chip.type='button';chip.className='ny-chip';var host=document.querySelector('.ux-bar,#app header')||document.body;
  if(getComputedStyle(host).position==='static')host.style.position='relative';host.appendChild(chip);
  chip.onclick=function(){if(cv&&cv.burst)cv.burst()};
- function up(){var wide=innerWidth>=768,box=document.body;if(chip.parentNode!==box)box.appendChild(chip);chip.classList.toggle('ny-corner',wide);chip.classList.toggle('ny-top',!wide);var n=new Date();if(n.getMonth()===0){chip.textContent='🎄 С Новым годом!';return}var s=(new Date(n.getFullYear()+1,0,1)-n)/1000|0,p=function(x){return String(x).padStart(2,'0')};chip.textContent='🎄 '+(s/86400|0)+' д '+p(s/3600%24|0)+':'+p(s/60%60|0)+':'+p(s%60)}
+ function up(){var wide=innerWidth>=768,box=document.body;if(chip.parentNode!==box)box.appendChild(chip);chip.classList.toggle('ny-corner',wide);chip.classList.toggle('ny-top',!wide);var n=new Date();if(n.getMonth()===0){chip.textContent='🎄 С Новым годом!';return}var s=(new Date(n.getFullYear()+1,0,1)-n)/1000|0,p=function(x){return String(x).padStart(2,'0')};chip.textContent='🎄 '+(s/86400|0)+' д'+(wide?'\n':' ')+p(s/3600%24|0)+':'+p(s/60%60|0)+':'+p(s%60)}
  up();tick=setInterval(up,1000);
 }
 function apply(v){
@@ -193,6 +193,9 @@ var w=0;new MutationObserver(function(){if(!w)w=requestAnimationFrame(function()
 (function(){
 function al(){var c=document.querySelector('.ny-chip');if(!c)return;var h=[].slice.call(document.querySelectorAll('.ux-topbar,.ux-bar,#app>header,#app>main>header')).filter(function(e){return e.offsetHeight>30})[0];if(!h)return;var r=h.getBoundingClientRect();if(r.top<0||r.top>160)return;
 var S=function(k,v){if(c.style.getPropertyValue(k)!==v)c.style.setProperty(k,v,'important')};
+if(innerWidth>=768&&r.height>r.width){ /* шапка стоит колонкой слева: таймер под ней, той же ширины */
+ S('position','fixed');S('left',r.left+'px');S('width',r.width+'px');S('right','auto');S('top',Math.min(r.bottom+8,innerHeight-58)+'px');S('bottom','auto');S('height','50px');S('margin','0');S('transform','none');S('box-sizing','border-box');S('display','flex');S('align-items','center');S('justify-content','center');S('text-align','center');S('padding','0 2px');S('min-width','0');S('border-radius','20px');S('white-space','pre-line');S('font-size',r.width<80?'10px':'12px');S('line-height','1.35');return}
+S('white-space','nowrap');S('line-height','1.2');S('width','auto');
 S('position','fixed');S('top',r.top+'px');S('height',r.height+'px');S('right','8px');S('left','auto');S('bottom','auto');S('margin','0');S('transform','none');S('box-sizing','border-box');S('display','flex');S('align-items','center');S('border-radius','999px');S('padding','0 8px');S('width','auto');S('min-width','0');S('font-size','12px');S('font-variant-numeric','tabular-nums');S('white-space','nowrap')}
 setInterval(al,300);addEventListener('resize',al);addEventListener('scroll',al,{capture:true,passive:true});
 })();
