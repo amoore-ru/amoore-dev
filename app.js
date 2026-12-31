@@ -1493,7 +1493,7 @@ async function mountProfileHost() {
   const host = $('set-profile-host'); if (!host) return;
   try {
     amooreID.init({ site: 'dev', sb });
-    const card = await amooreID.renderProfile(host, 'profile');
+    const card = await amooreID.renderProfile(host, '');
     if (!card) host.innerHTML = '<div class="loading-state">Войдите через amoore id, чтобы редактировать профиль.</div>';
   } catch (e) { host.innerHTML = `<div class="loading-state">${esc(friendlyError(e))}</div>`; }
 }

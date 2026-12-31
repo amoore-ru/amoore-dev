@@ -345,7 +345,6 @@
   }
 
   // src/shared/id/profile-helpers.ts
-  var TABS = [["system", "Системные"], ["profile", "Профиль"], ["bot", "Бот"], ["points", "Баллы"], ["security", "Безопасность"]];
   var TAB_ALIAS = { business: ["bot", "business"], memory: ["bot", "memory"], devices: ["security", "devices"], updates: ["profile", "updates"], sites: ["profile", "sites"], telegram: ["profile", "telegram"], rewards: ["points", "rewards"], follows: ["profile", "follows"], security: ["security", "security"], notify: ["system", "notify"] };
   function fmtDt(d) {
     return new Date(d).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -455,6 +454,44 @@
   }
   function appearanceControls() {
     const wrap = mk("div", "ap-wrap");
+    const th = mk("div", "ap-seg");
+    th.setAttribute("role", "radiogroup");
+    th.setAttribute("aria-label", "Тема");
+    const now = () => {
+      const v = lsGet("theme");
+      return v === "light" || v === "dark" ? v : "system";
+    };
+    const paintTh = () => th.querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b.getAttribute("data-v") === now())));
+    [["system", "Системная"], ["dark", "Чёрная"], ["light", "Белая"]].forEach((o) => {
+      const b = mk("button", "", o[1]);
+      b.type = "button";
+      b.setAttribute("role", "radio");
+      b.setAttribute("data-v", o[0]);
+      b.addEventListener("click", () => {
+        const ux = window.amooreUX;
+        if (ux && ux.setTheme) ux.setTheme(o[0]);
+        else {
+          if (o[0] === "system") {
+            try {
+              localStorage.removeItem("theme");
+            } catch (e) {
+            }
+          } else lsSet("theme", o[0]);
+          document.documentElement.dataset.theme = o[0] === "system" ? matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light" : o[0];
+        }
+        paintTh();
+      });
+      th.appendChild(b);
+    });
+    paintTh();
+    if (!document.getElementById("ap-seg-css")) {
+      const s = mk("style");
+      s.id = "ap-seg-css";
+      s.textContent = "html body .ap-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:0 0 16px;border-radius:999px;background:#8882}html body .ap-seg button{min-height:36px;margin:0;padding:0;border:0;border-radius:999px;background:none;color:inherit;font:600 13px system-ui;cursor:pointer}html body .ap-seg button[aria-checked=true]{background:#d4a94e;color:#111}";
+      document.head.appendChild(s);
+    }
+    wrap.appendChild(mk("h3", "ap-h", "Тема"));
+    wrap.appendChild(th);
     const t = mk("div", "ap-card");
     const tRow = mk("div", "ap-row");
     const small = mk("span", "ap-a ap-a-s", "A"), big = mk("span", "ap-a ap-a-l", "A");
@@ -517,6 +554,19 @@
     wrap.appendChild(g);
     wrap.appendChild(cap);
     wrap.appendChild(mk("p", "ap-note", "Прозрачный — больше просвечивает фон, плотный — выше контраст текста и элементов."));
+    const D = window.DeviceOrientationEvent, G = window.amooreGlass;
+    if (D && D.requestPermission && G) {
+      const tb = document.createElement("button");
+      tb.type = "button";
+      tb.className = "aid-pill";
+      tb.textContent = "Включить параллакс от наклона";
+      tb.addEventListener("click", () => {
+        G.tilt().then((ok) => {
+          tb.textContent = ok ? "Параллакс от наклона включён" : "Доступ к наклону не выдан";
+        });
+      });
+      wrap.appendChild(tb);
+    }
     const reset = document.createElement("button");
     reset.type = "button";
     reset.className = "aid-pill ap-reset";
@@ -862,6 +912,259 @@
     });
   }
 
+  // src/shared/id/login.ts
+  function openLogin(reason) {
+    var inp = el("input", { type: "text", inputmode: "email", placeholder: "email", autocomplete: "username", autocapitalize: "none", spellcheck: "false", id: "aid-email" });
+    var msg = el("div", { class: "aid-err", role: "status" });
+    var codeInp = el("input", { type: "text", inputmode: "numeric", pattern: "[0-9]*", maxlength: "6", placeholder: "6 цифр из письма", autocomplete: "one-time-code", id: "aid-code" });
+    var codeBox = el("div", { class: "aid-codebox", hidden: "" }, [codeInp]);
+    var send = el("button", { class: "aid-btn aid-send", type: "button", id: "aid-send", text: "Получить код" });
+    var go = el("button", { class: "aid-btn", type: "button", id: "aid-login", hidden: "", text: "Войти" });
+    var reg = el("button", { class: "aid-link", type: "button", id: "aid-register", text: "Создать аккаунт" });
+    var creating = false;
+    function say2(t, ok) {
+      msg.style.color = ok ? "#3ddc84" : "";
+      msg.textContent = t || "";
+    }
+    function sent(isNew) {
+      creating = !!isNew;
+      codeBox.hidden = false;
+      go.hidden = false;
+      send.className = "aid-link";
+      codeInp.value = "";
+      say2("Код отправлен на " + inp.value.trim() + " — введите его ниже", true);
+      send.textContent = "Выслать код ещё раз";
+      setTimeout(function() {
+        try {
+          codeInp.focus();
+        } catch (e) {
+        }
+      }, 30);
+    }
+    function request(isNew, btn) {
+      say2("");
+      btn.disabled = true;
+      return sendCode(inp.value, isNew).then(function() {
+        sent(isNew);
+      }).catch(function(e) {
+        say2(err(e));
+      }).then(function() {
+        btn.disabled = false;
+      });
+    }
+    var title = el("h2", {}), hint = el("p", {});
+    function view(isNew) {
+      creating = isNew;
+      say2("");
+      codeBox.hidden = true;
+      go.hidden = true;
+      codeInp.value = "";
+      send.className = "aid-btn aid-send";
+      send.textContent = "Получить код";
+      title.textContent = isNew ? "Добро пожаловать в amoore" : "Вход в amoore";
+      hint.textContent = reason || (isNew ? "Укажите почту, и мы пришлём 6-значный код" : "Мы пришлём 6-значный код на почту");
+      go.textContent = isNew ? "Создать аккаунт" : "Войти";
+      reg.textContent = isNew ? "Уже есть аккаунт? Войти" : "Создать аккаунт";
+    }
+    send.addEventListener("click", function() {
+      request(creating, send);
+    });
+    reg.addEventListener("click", function() {
+      view(!creating);
+    });
+    codeInp.addEventListener("input", function() {
+      codeInp.value = codeInp.value.replace(/\D/g, "").slice(0, 6);
+      if (codeInp.value.length === 6) go.focus();
+    });
+    go.addEventListener("click", function() {
+      if (codeBox.hidden) {
+        say2("Сначала нажмите «Выслать код» — пришлём 6 цифр на почту");
+        return;
+      }
+      if (codeInp.value.length !== 6) {
+        say2("Введите 6 цифр из письма");
+        return;
+      }
+      go.disabled = true;
+      say2("");
+      verifyCode(inp.value, codeInp.value).then(function() {
+        return postLogin();
+      }).then(function() {
+        ov.remove();
+        document.dispatchEvent(new CustomEvent("amoore:login"));
+      }).catch(function(e) {
+        say2(err(e));
+        go.disabled = false;
+      });
+    });
+    var css2 = el("style", { text: ".aid-auth{text-align:center;display:flex;flex-direction:column;gap:10px}.aid-auth [hidden]{display:none!important}.aid-auth h2{font-size:28px;margin:0}.aid-auth p{margin:0;opacity:.65}.aid-auth input,.aid-auth .aid-btn{width:100%;min-height:48px;border-radius:999px;box-sizing:border-box;margin:0}.aid-auth input{padding:0 18px;font-size:16px}.aid-auth .aid-send,.aid-auth #aid-login{background:#d4af37;color:#000;border:0;font-weight:600}.aid-mark{font-size:64px;font-weight:800;line-height:1;color:#d4af37}" });
+    var kids = [
+      css2,
+      el("div", { class: "aid-mark", "aria-hidden": "true", text: "a." }),
+      title,
+      hint,
+      inp,
+      codeBox,
+      msg,
+      go,
+      send,
+      reg,
+      el("button", { class: "aid-link", type: "button", id: "aid-nomail", text: "Нет доступа к почте?", onclick: function() {
+        openSupport(inp.value.trim());
+      } })
+    ];
+    view(false);
+    var ov = overlay(el("div", { class: "aid-card aid-auth" }, kids.concat([
+      el("button", { class: "aid-btn aid-ghost", type: "button", text: "Закрыть", onclick: function() {
+        ov.remove();
+      } })
+    ])));
+    setTimeout(function() {
+      try {
+        inp.focus();
+      } catch (e) {
+      }
+    }, 30);
+  }
+
+  // src/shared/id/person.ts
+  var CSS2 = ".tp-full{position:fixed;inset:0;z-index:2147482000;overflow:auto;overscroll-behavior:contain;background:#000;color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px calc(32px + env(safe-area-inset-bottom,0px))}html[data-theme=light] .tp-full{background:#f2f2f7;color:#111}.tp{max-width:560px;margin:0 auto;text-align:center;--tp-card:#1c1c1e}html[data-theme=light] .tp{--tp-card:#fff}.tp-bar{display:flex;height:44px}.tp .tp-back{width:44px;height:44px;min-width:0;padding:0;margin:0;border:0;border-radius:50%;background:var(--tp-card);color:inherit;font-size:26px;cursor:pointer}.tp .tp-av{width:116px;height:116px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;font-size:46px;font-weight:700;object-fit:cover}.tp h2{margin:0;font-size:28px;text-align:center}.tp .tp-sub{margin:4px 0 18px;color:#8e8e93;text-align:center}.tp-acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-bottom:18px}.tp .tp-act{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:62px;margin:0;padding:10px 4px;border:0;border-radius:18px;background:var(--tp-card);color:inherit;font:600 12px/1.2 system-ui;cursor:pointer;text-decoration:none}.tp-act svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tp-card{background:var(--tp-card);border-radius:26px;margin-bottom:18px;text-align:left;overflow:hidden}.tp .tp-row{display:block;width:100%;margin:0;padding:11px 16px;border:0;border-radius:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;overflow-wrap:anywhere;cursor:pointer}.tp-row small{display:block;color:#8e8e93;font-size:13px}.tp-row+.tp-row{border-top:1px solid rgba(128,128,128,.25)}.tp h4{margin:0 0 8px;text-align:left;color:#8e8e93;font-weight:600}";
+  var ICON = {
+    follow: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c1-8 13-8 14 0M19 8v6M16 11h6",
+    done: "M5 12l5 5 9-10",
+    tg: "M21 4 3 11l6 2 2 6 3-4 5 4z",
+    share: "M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"
+  };
+  function css() {
+    if (!document.getElementById("tp-css")) {
+      var s = el("style", { id: "tp-css" });
+      s.textContent = CSS2;
+      document.head.appendChild(s);
+    }
+  }
+  function act(tag, icon, label, props) {
+    var b = el(tag, Object.assign({ class: "tp-act" }, props));
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", ICON[icon]);
+    svg.appendChild(path);
+    b.appendChild(svg);
+    b.appendChild(el("span", { text: label }));
+    return b;
+  }
+  async function renderPerson(host, name) {
+    css();
+    host.textContent = "";
+    var root = el("div", { class: "tp" });
+    host.appendChild(root);
+    root.appendChild(el("p", { class: "tp-sub", text: "Загружаем профиль…" }));
+    var d = null, failed = false;
+    try {
+      var r = await S.sb.rpc("public_profile", { p_username: name });
+      if (r.error) failed = true;
+      else d = r.data;
+    } catch (e) {
+      failed = true;
+    }
+    root.textContent = "";
+    if (!d) {
+      root.appendChild(el("h2", { text: failed ? "Профиль не загрузился" : "Профиль не найден" }));
+      root.appendChild(el("p", { class: "tp-sub", text: failed ? "Проверьте связь и откройте ещё раз." : "Такого пользователя нет или страница скрыта." }));
+      return null;
+    }
+    var shown = d.display_name || d.username;
+    var followers = el("p", { class: "tp-sub" }), msg = el("p", { class: "tp-sub", role: "status" });
+    var badge = d.rank_label || { super_admin: "Основатель", admin: "Администратор", moderator: "Модератор" }[d.role];
+    function count() {
+      followers.textContent = (badge ? badge + " · " : "") + "подписчиков: " + (d.followers || 0);
+    }
+    count();
+    root.appendChild(avatarEl(d, "tp-av"));
+    root.appendChild(el("h2", { text: shown }));
+    root.appendChild(followers);
+    var acts = el("div", { class: "tp-acts" });
+    if (!d.is_me) {
+      var slot = el("div", { style: "display:contents" });
+      var paint = function() {
+        slot.textContent = "";
+        var b = act("button", d.is_following ? "done" : "follow", d.is_following ? "Вы подписаны" : "Подписаться", { type: "button", onclick: async function() {
+          b.disabled = true;
+          msg.textContent = "";
+          var want = !d.is_following, rr = await S.sb.rpc("follow_user", { p_username: d.username, p_follow: want });
+          b.disabled = false;
+          if (rr.error) {
+            if (/войдите/i.test(rr.error.message || "")) openLogin("Войдите, чтобы подписаться");
+            else msg.textContent = err(rr.error);
+            return;
+          }
+          d.is_following = want;
+          d.followers = (d.followers || 0) + (want ? 1 : -1);
+          count();
+          paint();
+        } });
+        slot.appendChild(b);
+      };
+      paint();
+      acts.appendChild(slot);
+    }
+    if (d.telegram_username) acts.appendChild(act("a", "tg", "Telegram", { href: "https://t.me/" + encodeURIComponent(d.telegram_username), target: "_blank", rel: "noopener" }));
+    var link = "https://amoore.cc.cd/#u/" + encodeURIComponent(d.username);
+    var copy3 = function() {
+      navigator.clipboard.writeText(link).then(function() {
+        msg.textContent = "Ссылка скопирована";
+      }, function() {
+        msg.textContent = link;
+      });
+    };
+    acts.appendChild(act("button", "share", "Поделиться", { type: "button", onclick: function() {
+      if (navigator.share) navigator.share({ title: shown, url: link }).catch(function() {
+      });
+      else copy3();
+    } }));
+    root.appendChild(acts);
+    root.appendChild(msg);
+    var card = el("div", { class: "tp-card" });
+    function row(label, value, props) {
+      card.appendChild(el(props && props.href ? "a" : props ? "button" : "div", Object.assign({ class: "tp-row" }, props), [el("small", { text: label }), el("span", { text: value })]));
+    }
+    row("имя пользователя", "@" + d.username, { type: "button", onclick: copy3 });
+    if (d.bio) row("о себе", d.bio);
+    if (d.points != null) row("баллы", String(d.points));
+    if (d.created_at) row("в amoore с", new Date(d.created_at).toLocaleDateString("ru", { month: "long", year: "numeric" }));
+    root.appendChild(card);
+    var sites = (d.sites || []).filter(function(s) {
+      return /^https:\/\//.test(s.url || "");
+    });
+    if (sites.length) {
+      root.appendChild(el("h4", { text: "Сайты" }));
+      var list = el("div", { class: "tp-card" });
+      sites.forEach(function(s) {
+        list.appendChild(el("a", { class: "tp-row", href: s.url, target: "_blank", rel: "noopener" }, [el("span", { text: s.title }), el("small", { text: s.url })]));
+      });
+      root.appendChild(list);
+    }
+    return d;
+  }
+  function openPerson(name) {
+    css();
+    var old = document.querySelector(".tp-full");
+    if (old) old.remove();
+    var full = el("div", { class: "tp-full", role: "dialog", "aria-label": "Профиль" }), box = el("div");
+    function shut2() {
+      full.remove();
+      document.removeEventListener("keydown", key);
+    }
+    function key(e) {
+      if (e.key === "Escape") shut2();
+    }
+    full.appendChild(el("div", { class: "tp" }, [el("div", { class: "tp-bar" }, [el("button", { type: "button", class: "tp-back", text: "‹", "aria-label": "Назад", onclick: shut2 })])]));
+    full.appendChild(box);
+    document.body.appendChild(full);
+    document.addEventListener("keydown", key);
+    renderPerson(box, name);
+  }
+
   // src/shared/id/social.ts
   async function uploadBanner(file, u) {
     if (file.size > 8 * 1024 * 1024) throw new Error("Файл больше 8 МБ");
@@ -936,6 +1239,10 @@
   }
   function personRow(x) {
     var a = el("a", { class: "aid-person", href: "#u/" + encodeURIComponent(x.username) }, [avatarEl({ username: x.username, display_name: x.display_name, avatar_url: x.avatar_url, avatar_color: x.avatar_color }), el("span", {}, [el("b", { text: x.display_name || x.username }), el("small", { text: "@" + x.username })])]);
+    a.addEventListener("click", function(e) {
+      e.preventDefault();
+      openPerson(x.username);
+    });
     return a;
   }
   function peopleSearch() {
@@ -1500,15 +1807,6 @@
     var h = el("header", { class: "aid-hd" }, [avatarEl(p, "aid-hd-av"), el("div", { class: "aid-hd-t" }, [el("h2", { text: p.display_name || "@" + (p.username || "—") }), el("div", { class: "aid-hd-s" }, [el("span", { class: "aid-role", id: "aid-role", text: roleRu(p.role) }), pts])])]);
     return h;
   }
-  async function blockSystem(p, box, reload) {
-    await acc(box, "look", "Внешний вид", function(b) {
-      b.appendChild(appearanceControls());
-    }, true);
-    var P0 = window.amoorePush;
-    if (P0 && P0.supported && P0.supported() && P0.configured && P0.configured()) await acc(box, "notify", "Уведомления", function(b) {
-      return tabNotify(p, b);
-    });
-  }
   function verFull(v) {
     var m = /^\s*v?(\d+(?:\.\d+){0,2})\s*$/i.exec(String(v == null ? "" : v));
     if (!m) return "v" + v;
@@ -1619,51 +1917,116 @@
   }
 
   // src/shared/id/profile.ts
-  var BUILD = { system: blockSystem, profile: blockProfile, bot: blockBot, points: blockPoints, security: blockSecurity };
+  var BUILD = { profile: blockProfile, bot: blockBot, points: blockPoints, security: blockSecurity };
+  var PAGES = {
+    profile: ["Изменить профиль", "#e8684a", "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-8 15-8 16 0"],
+    security: ["Конфиденциальность", "#8e8e93", "M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3"],
+    system: ["Оформление", "#3a9be8", "M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16"],
+    notify: ["Уведомления", "#e5484d", "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"],
+    bot: ["Характер amoore", "#8e6cf0", "M5 8h14v11H5zM12 8V4M9 13v1M15 13v1"],
+    points: ["Баллы", "#d4a94e", "M12 3l2.6 5.8 6.4.7-4.8 4.3 1.4 6.2-5.6-3.2-5.6 3.2 1.4-6.2L3 9.5l6.4-.7z"],
+    tg: ["amoore в Telegram", "#2aa5e0", "M21 4 3 11l6 2 2 6 3-4 5 4z", "https://t.me/asoave_bot"],
+    help: ["Поддержка", "#f0a030", "M4 5h16v11H9l-5 4z", "https://t.me/amoore_support"]
+  };
+  var GROUPS = [["profile", "security"], ["system", "notify"], ["bot", "points"], ["tg", "help"]];
+  var R = "html body .aid-card.aid-list";
+  var LIST_CSS = R + "{--st-card:#1c1c1e;text-align:left;color:#fff}html[data-theme=light] body .aid-card.aid-list{--st-card:#f2f2f7;color:#111}.aid-list .st-head h2,.aid-list .st-top h3,.aid-list .st-row{color:inherit!important}" + R + ".aid-inline{background:none;border:0;box-shadow:none;padding:0}.aid-list .st-head{text-align:center;padding:0 0 12px}.aid-list .st-ava{width:76px;height:76px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:36px;font-weight:700;object-fit:cover}.aid-list .st-head h2{margin:0;text-align:center!important}.aid-list .st-head p{margin:4px 0;color:#8e8e93;text-align:center!important}.aid-list .st-card{background:var(--st-card);border-radius:26px;margin:0 0 18px;overflow:hidden}" + R + ' .st-row{display:flex;align-items:center;width:100%;min-height:49px;margin:0;padding:0 0 0 16px;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer}.aid-list .st-row i{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;margin-right:13px;flex:none}.aid-list .st-row svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.aid-list .st-row span{flex:1;align-self:stretch;display:flex;align-items:center;justify-content:space-between;padding-right:16px}.aid-list .st-row span::after{content:"›";color:#8e8e93;font-size:22px}.aid-list .st-row+.st-row span{border-top:1px solid rgba(128,128,128,.25)}.aid-list .st-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin:0 0 16px}.aid-list .st-top h3{margin:0;text-align:center;font-size:17px}' + R + " .st-back{width:44px;height:44px;min-width:0;margin:0;padding:0;border-radius:50%;border:1px solid rgba(128,128,128,.25);background:var(--st-card);color:inherit;font-size:24px;line-height:1;cursor:pointer}" + R + " .st-ok{background:#d4a94e;color:#000;border:0}";
+  function listCss() {
+    if (!document.getElementById("aid-list-css")) {
+      var s = el("style", { id: "aid-list-css" });
+      s.textContent = LIST_CSS;
+      document.head.appendChild(s);
+    }
+  }
+  function pushReady() {
+    var P = window.amoorePush;
+    return !!(P && P.supported && P.supported() && P.configured && P.configured());
+  }
   async function renderProfile(host, tab, onClose) {
     var p = await getProfile(true);
     if (!p && !host) return null;
     ensureCss();
+    listCss();
     await loadRoleLabels();
-    var alias = TAB_ALIAS[tab], secId = alias ? alias[1] : null, cur = BUILD[alias ? alias[0] : tab] ? alias ? alias[0] : tab : "system", body = el("div", { class: "aid-body" }), nav = el("div", { class: "aid-tabs", role: "tablist" });
-    var card = el("div", { class: "aid-card aid-wide" + (host ? " aid-inline" : "") }, [nav, body]);
-    async function show(t) {
-      cur = t;
+    var alias = TAB_ALIAS[tab], secId = alias ? alias[1] : null, start = alias ? alias[0] : tab;
+    if (tab === "notify") {
+      start = "notify";
+      secId = null;
+    }
+    var head = el("div"), body = el("div", { class: "aid-body" });
+    var card = el("div", { class: "aid-card aid-wide aid-list" + (host ? " aid-inline" : "") }, [head, body]);
+    var ov = null, turn = 0;
+    function row(box, key) {
+      var d = PAGES[key], r = el(d[3] ? "a" : "button", d[3] ? { class: "st-row", href: d[3], target: "_blank", rel: "noopener" } : { class: "st-row", type: "button", "data-page": key, onclick: function() {
+        show(key);
+      } });
+      var i = el("i");
+      i.style.background = d[1];
+      i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d[2] + '"/></svg>';
+      r.appendChild(i);
+      r.appendChild(el("span", { text: d[0] }));
+      box.appendChild(r);
+    }
+    function menu() {
+      turn++;
+      head.textContent = "";
       body.textContent = "";
-      Array.prototype.forEach.call(nav.children, function(b) {
-        var on = b.dataset.tab === t;
-        b.classList.toggle("on", on);
-        b.setAttribute("aria-selected", on ? "true" : "false");
+      var name = p ? p.display_name || p.username || "amoore id" : "amoore id";
+      head.appendChild(el("div", { class: "st-head" }, [p ? avatarEl(p, "st-ava") : el("div", { class: "st-ava aid-av-ph", "aria-hidden": "true", text: "a", style: "background:#a67c1f" }), el("h2", { text: name }), el("p", { text: p && p.username ? "@" + p.username : "Настройки" })]));
+      GROUPS.forEach(function(g) {
+        var box = el("div", { class: "st-card" });
+        g.forEach(function(k) {
+          if (k !== "notify" || pushReady()) row(box, k);
+        });
+        body.appendChild(box);
       });
-      if (!p) {
-        body.appendChild(t === "system" ? appearanceControls() : el("p", { text: "Войдите в amoore ID, чтобы открыть этот раздел." }));
+    }
+    function back() {
+      if (/^#profile\//.test(location.hash)) history.replaceState(null, "", "#profile");
+      menu();
+    }
+    async function show(t) {
+      var my = ++turn;
+      head.textContent = "";
+      body.textContent = "";
+      var top = el("div", { class: "st-top" }, [el("button", { type: "button", class: "st-back", text: "‹", "aria-label": "Назад", onclick: back }), el("h3", { text: PAGES[t][0] })]);
+      head.appendChild(top);
+      var box = el("div");
+      body.appendChild(box);
+      if (!p && t !== "system") {
+        box.appendChild(el("p", { text: "Войдите в amoore id, чтобы открыть этот раздел." }));
         return;
       }
       try {
-        await BUILD[t](await getProfile(true), body, function() {
-          renderProfile(host, t, onClose);
-          if (ov) ov.remove();
-        });
+        if (t === "system") {
+          box.className = "aid-ny-host";
+          box.appendChild(appearanceControls());
+        } else {
+          var fresh = await getProfile(true);
+          if (my !== turn) return;
+          if (t === "notify") await tabNotify(fresh, box);
+          else await BUILD[t](fresh, box, function() {
+            renderProfile(host, t, onClose);
+            if (ov) ov.remove();
+          });
+        }
       } catch (e) {
-        body.appendChild(el("div", { class: "aid-err", text: err(e) }));
+        box.appendChild(el("div", { class: "aid-err", text: err(e) }));
       }
+      if (my !== turn) return;
+      if (t === "profile" && box.querySelector("#aid-save")) top.appendChild(el("button", { type: "button", class: "st-back st-ok", text: "✓", "aria-label": "Сохранить", onclick: function() {
+        box.querySelector("#aid-save").click();
+      } }));
       if (secId) {
-        var sec = body.querySelector('[data-sec="' + secId + '"]');
+        var sec = box.querySelector('[data-sec="' + secId + '"]');
         secId = null;
         if (sec) {
           var hd = sec.querySelector && sec.querySelector(".aid-acc-h");
-          if (hd && hd.getAttribute("aria-expanded") === "false") hd.click();
-          if (sec.scrollIntoView) sec.scrollIntoView({ block: "start" });
+          if (hd && hd.getAttribute("aria-expanded") !== "true") hd.click();
+          sec.scrollIntoView({ block: "start" });
         }
       }
     }
-    var inStudio = !!(host && host.id === "studio-profile-host");
-    TABS.forEach(function(t) {
-      nav.appendChild(el("button", { type: "button", role: "tab", "data-tab": t[0], text: inStudio && t[0] === "profile" ? "Основное" : t[1], onclick: function() {
-        show(t[0]);
-      } }));
-    });
-    var ov = null;
     if (host) {
       host.textContent = "";
       host.appendChild(card);
@@ -1674,11 +2037,12 @@
       } }));
       ov = overlay(card);
     }
-    show(cur);
+    if (PAGES[start] && !PAGES[start][3]) show(start);
+    else menu();
     return card;
   }
   function openProfile(tab) {
-    return renderProfile(null, typeof tab === "string" ? tab : "system");
+    return renderProfile(null, typeof tab === "string" ? tab : "");
   }
   function closeOv(ov) {
     var b = Array.prototype.find.call(ov.querySelectorAll("button"), function(x) {
@@ -1938,121 +2302,6 @@
     return box;
   }
 
-  // src/shared/id/login.ts
-  function openLogin(reason) {
-    var inp = el("input", { type: "text", inputmode: "email", placeholder: "email", autocomplete: "username", autocapitalize: "none", spellcheck: "false", id: "aid-email" });
-    var msg = el("div", { class: "aid-err", role: "status" });
-    var codeInp = el("input", { type: "text", inputmode: "numeric", pattern: "[0-9]*", maxlength: "6", placeholder: "6 цифр из письма", autocomplete: "one-time-code", id: "aid-code" });
-    var codeBox = el("div", { class: "aid-codebox", hidden: "" }, [codeInp]);
-    var send = el("button", { class: "aid-btn aid-send", type: "button", id: "aid-send", text: "Получить код" });
-    var go = el("button", { class: "aid-btn", type: "button", id: "aid-login", hidden: "", text: "Войти" });
-    var reg = el("button", { class: "aid-link", type: "button", id: "aid-register", text: "Создать аккаунт" });
-    var creating = false;
-    function say2(t, ok) {
-      msg.style.color = ok ? "#3ddc84" : "";
-      msg.textContent = t || "";
-    }
-    function sent(isNew) {
-      creating = !!isNew;
-      codeBox.hidden = false;
-      go.hidden = false;
-      send.className = "aid-link";
-      codeInp.value = "";
-      say2("Код отправлен на " + inp.value.trim() + " — введите его ниже", true);
-      send.textContent = "Выслать код ещё раз";
-      setTimeout(function() {
-        try {
-          codeInp.focus();
-        } catch (e) {
-        }
-      }, 30);
-    }
-    function request(isNew, btn) {
-      say2("");
-      btn.disabled = true;
-      return sendCode(inp.value, isNew).then(function() {
-        sent(isNew);
-      }).catch(function(e) {
-        say2(err(e));
-      }).then(function() {
-        btn.disabled = false;
-      });
-    }
-    var title = el("h2", {}), hint = el("p", {});
-    function view(isNew) {
-      creating = isNew;
-      say2("");
-      codeBox.hidden = true;
-      go.hidden = true;
-      codeInp.value = "";
-      send.className = "aid-btn aid-send";
-      send.textContent = "Получить код";
-      title.textContent = isNew ? "Добро пожаловать в amoore" : "Вход в amoore";
-      hint.textContent = reason || (isNew ? "Укажите почту, и мы пришлём 6-значный код" : "Мы пришлём 6-значный код на почту");
-      go.textContent = isNew ? "Создать аккаунт" : "Войти";
-      reg.textContent = isNew ? "Уже есть аккаунт? Войти" : "Создать аккаунт";
-    }
-    send.addEventListener("click", function() {
-      request(creating, send);
-    });
-    reg.addEventListener("click", function() {
-      view(!creating);
-    });
-    codeInp.addEventListener("input", function() {
-      codeInp.value = codeInp.value.replace(/\D/g, "").slice(0, 6);
-      if (codeInp.value.length === 6) go.focus();
-    });
-    go.addEventListener("click", function() {
-      if (codeBox.hidden) {
-        say2("Сначала нажмите «Выслать код» — пришлём 6 цифр на почту");
-        return;
-      }
-      if (codeInp.value.length !== 6) {
-        say2("Введите 6 цифр из письма");
-        return;
-      }
-      go.disabled = true;
-      say2("");
-      verifyCode(inp.value, codeInp.value).then(function() {
-        return postLogin();
-      }).then(function() {
-        ov.remove();
-        document.dispatchEvent(new CustomEvent("amoore:login"));
-      }).catch(function(e) {
-        say2(err(e));
-        go.disabled = false;
-      });
-    });
-    var css = el("style", { text: ".aid-auth{text-align:center;display:flex;flex-direction:column;gap:10px}.aid-auth [hidden]{display:none!important}.aid-auth h2{font-size:28px;margin:0}.aid-auth p{margin:0;opacity:.65}.aid-auth input,.aid-auth .aid-btn{width:100%;min-height:48px;border-radius:999px;box-sizing:border-box;margin:0}.aid-auth input{padding:0 18px;font-size:16px}.aid-auth .aid-send,.aid-auth #aid-login{background:#d4af37;color:#000;border:0;font-weight:600}.aid-mark{font-size:64px;font-weight:800;line-height:1;color:#d4af37}" });
-    var kids = [
-      css,
-      el("div", { class: "aid-mark", "aria-hidden": "true", text: "a." }),
-      title,
-      hint,
-      inp,
-      codeBox,
-      msg,
-      go,
-      send,
-      reg,
-      el("button", { class: "aid-link", type: "button", id: "aid-nomail", text: "Нет доступа к почте?", onclick: function() {
-        openSupport(inp.value.trim());
-      } })
-    ];
-    view(false);
-    var ov = overlay(el("div", { class: "aid-card aid-auth" }, kids.concat([
-      el("button", { class: "aid-btn aid-ghost", type: "button", text: "Закрыть", onclick: function() {
-        ov.remove();
-      } })
-    ])));
-    setTimeout(function() {
-      try {
-        inp.focus();
-      } catch (e) {
-      }
-    }, 30);
-  }
-
   // src/shared/id/main.ts
   var api = {
     accordion,
@@ -2062,6 +2311,8 @@
     openSupport,
     peopleSearch,
     openPeopleSearch,
+    openPerson,
+    renderPerson,
     renderProfile,
     pendingRef,
     claimRef,

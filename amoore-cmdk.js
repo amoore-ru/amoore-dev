@@ -53,13 +53,16 @@
     });
   }
   function run(c) { close(); try { c.run(); } catch (e) {} }
-  function close() { if (ov) { ov.remove(); ov = null; document.documentElement.style.overflow = ''; document.body.style.overflow = ''; } }
+  var held = 0;
+  function close() { if (ov) { ov.remove(); ov = null; var b = document.body.style; document.documentElement.style.overflow = ''; b.overflow = b.position = b.top = b.width = ''; window.scrollTo({ top: held, behavior: 'instant' }); } }
   function open() {
     if (ov) return; found = []; css(); ov = document.createElement('div'); ov.id = 'cmdk'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Командная палитра');
-    var box = document.createElement('div'); box.className = 'box'; var inp = document.createElement('input'); inp.placeholder = 'Поиск: новости, сайты, тема…'; inp.setAttribute('aria-label', 'Поиск');
+    var box = document.createElement('div'); box.className = 'box'; var inp = document.createElement('input'); inp.placeholder = 'Поиск: люди, новости, разделы…'; inp.setAttribute('aria-label', 'Поиск');
     var ul = document.createElement('ul'); box.appendChild(inp); box.appendChild(ul); ov.appendChild(box); document.body.appendChild(ov);
     ov.addEventListener('mousedown', function (e) { if (e.target === ov) close(); });
-document.documentElement.style.overflow = document.body.style.overflow = 'hidden';
+held = window.scrollY; document.documentElement.style.overflow = document.body.style.overflow = 'hidden';
+/* iOS листает страницу и под overflow:hidden, поэтому закрепляем её на месте */
+document.body.style.top = -held + 'px'; document.body.style.position = 'fixed'; document.body.style.width = '100%';
 ov.addEventListener('touchmove', function (e) { if (!ul.contains(e.target) || ul.scrollHeight <= ul.clientHeight) e.preventDefault(); }, { passive: false }); ul.style.overscrollBehavior = 'contain'; sel = 0; paint(ul, ''); inp.focus();
     var tm;
     inp.addEventListener('input', function () {
@@ -69,8 +72,8 @@ ov.addEventListener('touchmove', function (e) { if (!ul.contains(e.target) || ul
       tm = setTimeout(function () {
         id.sb.rpc('search_profiles', { p_q: q.replace(/^@/, '') }).then(function (r) {
           if (!ov || inp.value.trim() !== q) return;
-          if (r.error) { console.warn('search_profiles', r.error.message); return; }
-          found = (r.data || []).map(function (x) { return { title: (x.display_name || x.username) + ' @' + x.username, hint: 'человек', run: function () { location.hash = 'u/' + encodeURIComponent(x.username); } }; });
+          if (r.error) { console.warn('search_profiles', r.error.message); found = [{ title: 'Поиск людей сейчас недоступен', hint: '', run: function () {} }]; paint(ul, inp.value); return; }
+          found = (r.data || []).map(function (x) { return { title: (x.display_name || x.username) + ' @' + x.username, hint: 'человек', run: function () { if (id.openPerson) id.openPerson(x.username); else location.hash = 'u/' + encodeURIComponent(x.username); } }; });
           paint(ul, inp.value);
         });
       }, 250);
