@@ -799,3 +799,13 @@ html body nav.ux-nav.amo-tabs>.ux-tab{z-index:1}
 @media(max-width:420px){html body #status{display:none!important}}
 @media(max-width:440px){html body #app>header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10):not(#_11):not(#_12){width:max-content!important;max-width:calc(100vw - 138px)!important;gap:6px!important;padding-left:6px!important;padding-right:6px!important}html body #app>header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10):not(#_11):not(#_12)>*{min-width:0!important;margin-left:0!important;margin-right:0!important}}
 @media(max-width:440px){html body #app>header #status:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10):not(#_11):not(#_12){display:none!important}}
+
+/* fix21: ширина, симметричная пилюля, карточка профиля */
+html body .section:not(#_):not(#_2),html body main:not(#_):not(#_2){max-width:none!important;width:100%!important;box-sizing:border-box}
+html body .section:not(#_):not(#_2){padding-left:12px!important;padding-right:12px!important}
+html body .aid-card.aid-list:not(#_):not(#_2):not(#_3){max-width:none!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:16px 0!important}
+html body{--pb:clamp(32px,calc((100vw - 64px)/9),44px)}
+html body .ux-bar .ux-tools>*:not([hidden]):not(#_):not(#_2):not(#_3):not(#_4),html body .ux-bar .ux-left>.ux-chip:not(#_):not(#_2):not(#_3),html body .ux-bar .ux-mark:not(#_):not(#_2){box-sizing:border-box!important;position:static!important;inset:auto!important;transform:none!important;flex:none!important;display:inline-flex!important;align-items:center;justify-content:center;width:var(--pb)!important;height:var(--pb)!important;min-width:0!important;margin:0!important;padding:0!important;border-radius:50%!important}
+html body .ux-bar .ny-chip:not(#_):not(#_2):not(#_3):not(#_4):not(#_5){font-size:0!important}
+html body .ux-bar .ny-chip::after{content:"🎄";font-size:20px}
+@media(max-width:767px){html body .ux-bar .ux-tools,html body .ux-bar .ux-left{gap:4px!important}html body .ux-bar .ux-name{display:none!important}}
