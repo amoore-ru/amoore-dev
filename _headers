@@ -1,5 +1,6 @@
 /*
   X-Content-Type-Options: nosniff
+  Content-Security-Policy: frame-ancestors 'self' https://chat.amoore.cc.cd tauri://localhost http://tauri.localhost
   Referrer-Policy: strict-origin-when-cross-origin
 
 /sw.js

@@ -1778,6 +1778,16 @@ document.addEventListener('amoore:logout', e => {
   showLogin(false);
 });
 
+// Core внутри amoore chat: «Чат» возвращает в приложение, а не открывает чат во фрейме.
+if (window !== window.top) {
+  const home = e => { e.preventDefault(); e.stopImmediatePropagation(); parent.postMessage('amoore:home', '*'); };
+  document.getElementById('tab-chat').addEventListener('click', home, true);
+  const back = document.createElement('button');
+  back.type = 'button'; back.id = 'embed-back'; back.textContent = '← Чат'; back.onclick = home;
+  back.style.cssText = 'position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top,0px));min-height:44px;width:auto;padding:0 18px;border-radius:999px;border:1px solid #d4af3788;background:#111;color:#e8c96a;font-weight:700;z-index:70';
+  document.getElementById('login-screen').appendChild(back);
+}
+
 (async function boot() {
   amooreID.init({ site: 'dev', sb });
   try { if (await amooreID.consumeUrl()) { const u = (await sb.auth.getSession()).data.session?.user; if (u?.email) localStorage.setItem(EMAIL_KEY, u.email); } } catch (e) { console.warn('[amoore-id]', e); }
