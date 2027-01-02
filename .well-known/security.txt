@@ -1,0 +1,4 @@
+Contact: mailto:12artemnagov71@gmail.com
+Expires: 2027-12-31T23:59:00.000Z
+Preferred-Languages: ru, en
+Canonical: https://dev.amoore.cc.cd/.well-known/security.txt
