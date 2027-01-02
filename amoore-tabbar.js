@@ -196,4 +196,4 @@ document.addEventListener('input',function(e){if(e.target.type==='range')fill(e.
 new MutationObserver(q).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']});addEventListener('resize',q);q();
 })();
 
-;(function(){setInterval(function(){var t=document.querySelector('.ux-bar .ux-tools');if(!t)return;var c=document.querySelector('.ny-chip'),a=document.getElementById('wadm');if(c){c.title=c.textContent;c.classList.remove('ny-corner','ny-top');if(c.parentNode!==t)t.appendChild(c)}if(a&&t.lastElementChild!==a)t.appendChild(a)},500)})();
+;(function(){setInterval(function(){var t=document.querySelector('.ux-bar .ux-tools');if(!t)return;var c=null,a=document.getElementById('wadm');if(c){c.title=c.textContent;c.classList.remove('ny-corner','ny-top');if(c.parentNode!==t)t.appendChild(c)}if(a&&t.lastElementChild!==a)t.appendChild(a)},500)})();

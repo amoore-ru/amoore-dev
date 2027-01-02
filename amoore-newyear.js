@@ -51,7 +51,7 @@ function countdown(v){
  chip=document.createElement('button');chip.type='button';chip.className='ny-chip';var host=document.querySelector('.ux-bar,#app header')||document.body;
  if(getComputedStyle(host).position==='static')host.style.position='relative';host.appendChild(chip);
  chip.onclick=function(){if(cv&&cv.burst)cv.burst()};
- function up(){var wide=innerWidth>=768,box=document.body;if(chip.parentNode!==box)box.appendChild(chip);chip.classList.toggle('ny-corner',wide);chip.classList.toggle('ny-top',!wide);var n=new Date();if(n.getMonth()===0){chip.textContent='🎄 С Новым годом!';return}var s=(new Date(n.getFullYear()+1,0,1)-n)/1000|0,p=function(x){return String(x).padStart(2,'0')};chip.textContent='🎄 '+(s/86400|0)+' д'+(wide?'\n':' ')+p(s/3600%24|0)+':'+p(s/60%60|0)+':'+p(s%60)}
+ function up(){var wide=innerWidth>=768,box=document.body;if(chip.parentNode!==box)box.appendChild(chip);chip.classList.toggle('ny-corner',wide);chip.classList.toggle('ny-top',!wide);var n=new Date();if(n.getMonth()===0){chip.textContent='С Новым годом! 🎄';return}var s=(new Date(n.getFullYear()+1,0,1)-n)/1000|0,p=function(x){return String(x).padStart(2,'0')};chip.textContent=(s/86400|0)+' д'+(wide?'\n':' ')+p(s/3600%24|0)+':'+p(s/60%60|0)+':'+p(s%60)+' 🎄'}
  up();tick=setInterval(up,1000);
 }
 function apply(v){
@@ -191,7 +191,7 @@ var w=0;new MutationObserver(function(){if(!w)w=requestAnimationFrame(function()
 
 /* Таймер всегда в одной строке с верхней пилюлей: та же высота и центр */
 (function(){
-function al(){var c=document.querySelector('.ny-chip');if(!c)return;var h=[].slice.call(document.querySelectorAll('.ux-topbar,.ux-bar,#app>header,#app>main>header')).filter(function(e){return e.offsetHeight>30})[0];if(!h)return;var r=h.getBoundingClientRect();if(r.top<0||r.top>160)return;
+function al(){var c=document.querySelector('.ny-chip'),h=document.querySelector('.ux-bar');if(!c||!h)return;var r=h.getBoundingClientRect(),v=innerWidth>=768&&r.height>r.width,S=function(k,x){if(c.style.getPropertyValue(k)!==x)c.style.setProperty(k,x,'important')};S('position','fixed');S('margin','0');S('transform','none');S('bottom','auto');S('box-sizing','border-box');S('border-radius','9999px');S('font','700 11px/1.15 system-ui');S('white-space','pre-line');S('padding','2px 6px');S('left',v?r.left+'px':'auto');S('right',v?'auto':'8px');S('width',v?r.width+'px':'104px');S('top',(v?Math.min(r.bottom+8,innerHeight-50):r.top)+'px');S('height',(v?46:r.height)+'px');return;var c=document.querySelector('.ny-chip');if(!c||c.closest('.ux-tools'))return;var h=[].slice.call(document.querySelectorAll('.ux-topbar,.ux-bar,#app>header,#app>main>header')).filter(function(e){return e.offsetHeight>30})[0];if(!h)return;var r=h.getBoundingClientRect();if(r.top<0||r.top>160)return;
 var S=function(k,v){if(c.style.getPropertyValue(k)!==v)c.style.setProperty(k,v,'important')};
 if(innerWidth>=768&&r.height>r.width){ /* шапка стоит колонкой слева: таймер под ней, той же ширины */
  S('position','fixed');S('left',r.left+'px');S('width',r.width+'px');S('right','auto');S('top',Math.min(r.bottom+8,innerHeight-58)+'px');S('bottom','auto');S('height','50px');S('margin','0');S('transform','none');S('box-sizing','border-box');S('display','flex');S('align-items','center');S('justify-content','center');S('text-align','center');S('padding','0 2px');S('min-width','0');S('border-radius','20px');S('white-space','pre-line');S('font-size',r.width<80?'10px':'12px');S('line-height','1.35');return}
