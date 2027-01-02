@@ -1,3 +1,4 @@
+if(!(function(){try{var s=sessionStorage.am_sp;sessionStorage.am_sp=1;return s}catch(e){}})()){
 /* amoore-splash.js — v6.6.0 «CORE». Анимированная заставка «a.» — у каждого сайта своя:
      <html data-brand="ecosystem"> лендинг · "studio" Студия · "core" Core (админка).
    Играет при каждой полной загрузке страницы и при клике на логотип слева сверху (клик = возврат на главную с перезагрузкой).
@@ -104,3 +105,5 @@
   win.amooreSplash = { brand: brand, play: function () { done = false; armed = false; play(); }, home: home };
   play();
 })();
+
+}

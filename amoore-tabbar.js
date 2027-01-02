@@ -197,3 +197,4 @@ new MutationObserver(q).observe(document.documentElement,{subtree:true,childList
 })();
 
 ;(function(){setInterval(function(){var t=document.querySelector('.ux-bar .ux-tools');if(!t)return;var c=null,a=document.getElementById('wadm');if(c){c.title=c.textContent;c.classList.remove('ny-corner','ny-top');if(c.parentNode!==t)t.appendChild(c)}if(a&&t.lastElementChild!==a)t.appendChild(a)},500)})();
+;setTimeout(function(){var s=document.getElementById('amoore-splash');if(s){s.remove();document.documentElement.classList.remove('amoore-splash-on')}},3500);

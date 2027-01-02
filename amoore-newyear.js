@@ -17,7 +17,7 @@ function start(){
  function burst(x,y,n,pow){var col=COL[R()*4|0];for(var i=0;i<n;i++){var a=R()*TAU,v=(.3+R())*pow;sp.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:1,c:col})}}
  cv.burst=function(){for(var i=0;i<4;i++)setTimeout(function(){burst(W*(.15+R()*.7),H*(.12+R()*.4),60,5)},i*260)};
  cv.tap=function(e){if(get('decor',1))burst(e.clientX,e.clientY,14,2.2)};addEventListener('pointerdown',cv.tap,{passive:true});
- function draw(t){if(!cv)return;raf=requestAnimationFrame(draw);if(t>read){read=t+400;snow=get('snow',1);decor=get('decor',1);var am=+get('amount',60);garland(decor);f.n=snow?am*2|0:0;
+ function draw(t){if(!cv)return;raf=requestAnimationFrame(draw);if(t>read){read=t+400;snow=get('snow',1);decor=get('decor',1);var am=+get('amount',60)*(matchMedia('(pointer:coarse)').matches?.5:1);garland(decor);f.n=snow?am*2|0:0;
    /* Чем меньше снега, тем выше частота кадров. */ gap=!f.n?0:am>60?32:15}
   if(t-prev<gap)return;var k60=Math.min(4,(t-(last||t))/16.7);prev=last=t;
   var d=Math.min(devicePixelRatio||1,1.5),light=document.documentElement.dataset.theme==='light';W=innerWidth;H=innerHeight;
@@ -133,7 +133,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 function opt(k,d){try{var v=localStorage.getItem('pm:'+k);return v===null?d:+v}catch(e){return d}}
 var cv,cx,W,H,piles=new Map(),bits=[],holes=[],frost=0,px=0,py=0,last=0;
 function wait(){return 11000-opt('amount',60)*60}
-function size(){var d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);grow()}
+function size(){var d=1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);grow()}
 /* Ледяные узоры по краям: рисуются один раз на размер экрана. */
 var ice;
 function grow(){ice=document.createElement('canvas');ice.width=W;ice.height=H;var c=ice.getContext('2d');c.strokeStyle='rgba(225,242,255,.85)';c.lineCap='round';
